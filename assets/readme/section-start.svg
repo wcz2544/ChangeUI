@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="116" viewBox="0 0 1200 116" role="img" aria-labelledby="title desc">
+  <title id="title">03 快速开始与导出</title>
+  <desc id="desc">章节标题：快速开始与安装使用</desc>
+  <rect width="1200" height="116" rx="16" fill="#14171c"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="114.5" rx="15.25" fill="none" stroke="#262c36" stroke-width="1.5"/>
+  <rect x="40" y="34" width="6" height="48" rx="3" fill="#4f8bff"/>
+  <text x="66" y="54" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" font-weight="600" letter-spacing="1.6" fill="#84b0ff">03 · QUICK START</text>
+  <text x="66" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="34" font-weight="700" fill="#edf0f5">安装、使用与自定义</text>
+</svg>

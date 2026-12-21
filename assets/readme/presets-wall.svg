@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
+  <title id="title">四套预设方案对比墙</title>
+  <desc id="desc">展示 ChangeUI 内置的四套风格预设：冷灰精密工具、纯中性创意画布、暖白编辑纸感与清爽浅色 SaaS。</desc>
+
+  <!-- Outer quiet gallery frame -->
+  <rect width="1200" height="390" rx="20" fill="#101216"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="388.5" rx="19.25" fill="none" stroke="#262c36" stroke-width="1.5"/>
+
+  <!-- Card 1: Cool Dark Workbench -->
+  <g transform="translate(28 24)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <rect width="560" height="162" rx="12" fill="#14171c" stroke="#2a313e" stroke-width="1.2"/>
+    <text x="24" y="38" font-size="22" font-weight="700" fill="#edf0f5">冷灰精密工具</text>
+    <text x="24" y="62" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" fill="#98a2b3">Cool Dark · Tonal · #4F8BFF</text>
+    <rect x="466" y="22" width="70" height="30" rx="6" fill="#4f8bff"/>
+    <text x="501" y="42" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">载入</text>
+    <!-- Mini KPI row -->
+    <g transform="translate(24 82)">
+      <rect x="0" y="0" width="162" height="58" rx="8" fill="#191c22"/>
+      <text x="14" y="22" font-size="14" fill="#98a2b3">完成率</text>
+      <text x="14" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#edf0f5">98.4%</text>
+
+      <rect x="175" y="0" width="162" height="58" rx="8" fill="#191c22"/>
+      <text x="189" y="22" font-size="14" fill="#98a2b3">活跃任务</text>
+      <text x="189" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#edf0f5">1,428</text>
+
+      <rect x="350" y="0" width="162" height="58" rx="8" fill="#191c22"/>
+      <rect x="364" y="24" width="134" height="8" rx="4" fill="#22262e"/>
+      <rect x="364" y="24" width="102" height="8" rx="4" fill="#4f8bff"/>
+      <text x="364" y="48" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" fill="#84b0ff">Compact · 7px</text>
+    </g>
+  </g>
+
+  <!-- Card 2: Pure Neutral Studio -->
+  <g transform="translate(612 24)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <rect width="560" height="162" rx="12" fill="#161616" stroke="#363636" stroke-width="1.2"/>
+    <text x="24" y="38" font-size="22" font-weight="700" fill="#f2f2f2">纯中性创意画布</text>
+    <text x="24" y="62" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" fill="#a1a1a1">Pure Dark · Glass · #E5E7EB</text>
+    <rect x="466" y="22" width="70" height="30" rx="6" fill="#e5e7eb"/>
+    <text x="501" y="42" text-anchor="middle" font-size="16" font-weight="600" fill="#111111">载入</text>
+    <g transform="translate(24 82)">
+      <rect x="0" y="0" width="162" height="58" rx="8" fill="#222222" fill-opacity="0.82" stroke="#3a3a3a"/>
+      <text x="14" y="22" font-size="14" fill="#a1a1a1">完成率</text>
+      <text x="14" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#f2f2f2">98.4%</text>
+
+      <rect x="175" y="0" width="162" height="58" rx="8" fill="#222222" fill-opacity="0.82" stroke="#3a3a3a"/>
+      <text x="189" y="22" font-size="14" fill="#a1a1a1">活跃任务</text>
+      <text x="189" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#f2f2f2">1,428</text>
+
+      <rect x="350" y="0" width="162" height="58" rx="8" fill="#222222" fill-opacity="0.82" stroke="#3a3a3a"/>
+      <rect x="364" y="24" width="134" height="8" rx="4" fill="#323232"/>
+      <rect x="364" y="24" width="102" height="8" rx="4" fill="#e5e7eb"/>
+      <text x="364" y="48" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" fill="#d4d4d8">Expressive</text>
+    </g>
+  </g>
+
+  <!-- Card 3: Warm Light Editorial -->
+  <g transform="translate(28 204)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <rect width="560" height="162" rx="6" fill="#faf8f4" stroke="#dfd8cb" stroke-width="1.2"/>
+    <text x="24" y="38" font-family="Georgia, 'Songti SC', serif" font-size="23" font-weight="700" fill="#1f1d1a">暖白编辑纸感</text>
+    <text x="24" y="62" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" fill="#666057">Warm Light · Paper · #8C4A2F</text>
+    <rect x="466" y="22" width="70" height="30" rx="3" fill="#8c4a2f"/>
+    <text x="501" y="42" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">载入</text>
+    <g transform="translate(24 82)">
+      <line x1="0" y1="58" x2="512" y2="58" stroke="#dfd8cb" stroke-width="1"/>
+      <text x="0" y="22" font-size="14" fill="#666057">完成率</text>
+      <text x="0" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#1f1d1a">98.4%</text>
+
+      <line x1="168" y1="4" x2="168" y2="52" stroke="#dfd8cb" stroke-width="1"/>
+      <text x="188" y="22" font-size="14" fill="#666057">活跃任务</text>
+      <text x="188" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#1f1d1a">1,428</text>
+
+      <line x1="342" y1="4" x2="342" y2="52" stroke="#dfd8cb" stroke-width="1"/>
+      <rect x="362" y="22" width="142" height="8" rx="2" fill="#e7e1d5"/>
+      <rect x="362" y="22" width="106" height="8" rx="2" fill="#8c4a2f"/>
+      <text x="362" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" fill="#8c4a2f">Airy · Sharp</text>
+    </g>
+  </g>
+
+  <!-- Card 4: Crisp Light SaaS -->
+  <g transform="translate(612 204)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <rect width="560" height="162" rx="16" fill="#f4f6f8" stroke="#dce2ea" stroke-width="1.2"/>
+    <text x="24" y="38" font-size="22" font-weight="700" fill="#141923">清爽浅色 SaaS</text>
+    <text x="24" y="62" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" fill="#5a6577">Cool Light · Elevated · #0F766E</text>
+    <rect x="466" y="22" width="70" height="30" rx="8" fill="#0f766e"/>
+    <text x="501" y="42" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">载入</text>
+    <g transform="translate(24 82)">
+      <rect x="0" y="0" width="162" height="58" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="14" y="22" font-size="14" fill="#5a6577">完成率</text>
+      <text x="14" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#141923">98.4%</text>
+
+      <rect x="175" y="0" width="162" height="58" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="189" y="22" font-size="14" fill="#5a6577">活跃任务</text>
+      <text x="189" y="46" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#141923">1,428</text>
+
+      <rect x="350" y="0" width="162" height="58" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+      <rect x="364" y="24" width="134" height="8" rx="4" fill="#e6edf3"/>
+      <rect x="364" y="24" width="102" height="8" rx="4" fill="#0f766e"/>
+      <text x="364" y="48" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" fill="#0f766e">Soft · 12px</text>
+    </g>
+  </g>
+</svg>

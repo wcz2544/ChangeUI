@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+  <title id="title">ChangeUI — Interactive UI Style &amp; Motion Lab</title>
+  <desc id="desc">ChangeUI 项目首屏：左侧展示项目名称、简介与核心属性，右侧展示真实的主题色板、WCAG AA 对比度读数与四场景切换条标本。</desc>
+
+  <defs>
+    <radialGradient id="glow" cx="76%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#4f8bff" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#4f8bff" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#101216" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4f8bff"/>
+      <stop offset="100%" stop-color="#52cc97"/>
+    </linearGradient>
+    <pattern id="subtleGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#edf0f5" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="440" rx="22" fill="#101216"/>
+  <rect width="1200" height="440" rx="22" fill="url(#subtleGrid)"/>
+  <rect width="1200" height="440" rx="22" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="438.5" rx="21.25" fill="none" stroke="#2a303b" stroke-width="1.5"/>
+
+  <!-- Left: Title & Story -->
+  <g id="title-block" transform="translate(64 68)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <!-- Eyebrow + Brand motif -->
+    <rect x="0" y="0" width="12" height="12" rx="3" fill="#4f8bff"/>
+    <rect x="16" y="0" width="12" height="12" rx="3" fill="#2b313c" stroke="#4f8bff" stroke-opacity="0.45"/>
+    <rect x="0" y="16" width="12" height="12" rx="3" fill="#2b313c" stroke="#edf0f5" stroke-opacity="0.22"/>
+    <circle cx="22" cy="22" r="6" fill="none" stroke="#52cc97" stroke-width="2"/>
+    <text x="42" y="21" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" font-weight="600" letter-spacing="1.4" fill="#84b0ff">INTERACTIVE UI STYLE &amp; MOTION LAB</text>
+
+    <!-- Display Name -->
+    <text x="0" y="114" font-size="72" font-weight="700" letter-spacing="-2" fill="#edf0f5">ChangeUI</text>
+
+    <!-- Concrete Description -->
+    <text x="0" y="166" font-size="24" font-weight="400" fill="#cbd5e1">零外部依赖的单文件 UI 风格与动效实验室。</text>
+    <text x="0" y="202" font-size="22" font-weight="400" fill="#98a2b3">实时混搭主题、色板、字体、材质与动效，</text>
+    <text x="0" y="236" font-size="22" font-weight="400" fill="#98a2b3">一键导出 Design Brief 与 CSS Tokens。</text>
+
+    <!-- Compact Metadata Pills -->
+    <g transform="translate(0 272)" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16">
+      <rect x="0" y="0" width="144" height="36" rx="8" fill="#191c22" stroke="#2f3643"/>
+      <text x="72" y="23" text-anchor="middle" fill="#edf0f5">changeUI-V2</text>
+
+      <rect x="156" y="0" width="140" height="36" rx="8" fill="#132520" stroke="#265445"/>
+      <circle cx="176" cy="18" r="4.5" fill="#52cc97"/>
+      <text x="234" y="23" text-anchor="middle" fill="#52cc97">WCAG AA</text>
+
+      <rect x="308" y="0" width="138" height="36" rx="8" fill="#191c22" stroke="#2f3643"/>
+      <text x="377" y="23" text-anchor="middle" fill="#98a2b3">Zero CDN</text>
+
+      <rect x="458" y="0" width="84" height="36" rx="8" fill="#191c22" stroke="#2f3643"/>
+      <text x="500" y="23" text-anchor="middle" fill="#98a2b3">MIT</text>
+    </g>
+  </g>
+
+  <!-- Right: Authentic Workbench Specimen -->
+  <g id="specimen-board" transform="translate(656 54)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <!-- Layered back card (subtle offset depth) -->
+    <rect x="18" y="18" width="466" height="316" rx="16" fill="#14171c" stroke="#252b35" stroke-width="1"/>
+    <!-- Main foreground workbench card -->
+    <rect x="0" y="0" width="466" height="316" rx="16" fill="#191c22" stroke="#313946" stroke-width="1.2"/>
+
+    <!-- Top segmented tab bar -->
+    <g transform="translate(22 20)">
+      <rect x="0" y="0" width="268" height="38" rx="9" fill="#22262e" stroke="#2e3440"/>
+      <rect x="4" y="4" width="64" height="30" rx="6" fill="#191c22" stroke="#363e4d"/>
+      <text x="36" y="25" text-anchor="middle" font-size="16" font-weight="600" fill="#edf0f5">概览</text>
+      <text x="102" y="25" text-anchor="middle" font-size="16" fill="#98a2b3">组件</text>
+      <text x="166" y="25" text-anchor="middle" font-size="16" fill="#98a2b3">数据</text>
+      <text x="230" y="25" text-anchor="middle" font-size="16" fill="#98a2b3">排版</text>
+
+      <!-- Live Contrast Pill -->
+      <rect x="316" y="2" width="106" height="34" rx="8" fill="#132520" stroke="#265445"/>
+      <text x="369" y="24" text-anchor="middle" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#52cc97">AA 6.2:1</text>
+    </g>
+
+    <!-- Swatches row -->
+    <g transform="translate(22 76)">
+      <text x="0" y="14" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" fill="#98a2b3" letter-spacing="0.8">ACCENT PALETTE</text>
+      <g transform="translate(0 26)">
+        <rect x="0" y="0" width="62" height="30" rx="6" fill="#4f8bff" stroke="#edf0f5" stroke-width="2"/>
+        <rect x="72" y="0" width="62" height="30" rx="6" fill="#14b8a6"/>
+        <rect x="144" y="0" width="62" height="30" rx="6" fill="#2f855a"/>
+        <rect x="216" y="0" width="62" height="30" rx="6" fill="#c2623a"/>
+        <rect x="288" y="0" width="62" height="30" rx="6" fill="#d97706"/>
+        <rect x="360" y="0" width="62" height="30" rx="6" fill="#e5e7eb"/>
+      </g>
+    </g>
+
+    <!-- Mini KPI + Sparkline Specimen -->
+    <g transform="translate(22 152)">
+      <rect x="0" y="0" width="204" height="86" rx="10" fill="#14171c" stroke="#29303c"/>
+      <text x="16" y="26" font-size="15" fill="#98a2b3">完成率</text>
+      <text x="16" y="60" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="28" font-weight="700" fill="#edf0f5">98.4%</text>
+      <path d="M126 62 L144 50 L160 54 L176 38 L190 28" fill="none" stroke="#52cc97" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <rect x="218" y="0" width="204" height="86" rx="10" fill="#14171c" stroke="#29303c"/>
+      <text x="234" y="26" font-size="15" fill="#98a2b3">活跃任务</text>
+      <text x="234" y="60" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="28" font-weight="700" fill="#edf0f5">1,428</text>
+      <path d="M342 64 L358 56 L374 44 L390 48 L408 26" fill="none" stroke="#4f8bff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Token bar + Export hint -->
+    <g transform="translate(22 256)">
+      <rect x="0" y="0" width="292" height="40" rx="8" fill="#14171c" stroke="#29303c"/>
+      <rect x="12" y="16" width="166" height="8" rx="4" fill="#22262e"/>
+      <rect x="12" y="16" width="122" height="8" rx="4" fill="url(#accentBar)"/>
+      <text x="190" y="25" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" fill="#98a2b3">--accent</text>
+
+      <rect x="304" y="0" width="118" height="40" rx="8" fill="#2862de"/>
+      <text x="363" y="26" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">导出 Brief</text>
+    </g>
+  </g>
+</svg>

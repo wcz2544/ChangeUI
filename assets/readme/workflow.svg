@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="226" viewBox="0 0 1200 226" role="img" aria-labelledby="title desc">
+  <title id="title">ChangeUI 使用流程</title>
+  <desc id="desc">四步流程：选定预览场景、混搭风格与动效、保存快照对比、导出 Design Brief 或 CSS Tokens。</desc>
+  <rect width="1200" height="226" rx="20" fill="#101216"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="224.5" rx="19.25" fill="none" stroke="#262c36" stroke-width="1.5"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <!-- Step 1 -->
+    <g transform="translate(30 34)">
+      <rect width="260" height="158" rx="14" fill="#191c22" stroke="#2c3340"/>
+      <text x="24" y="40" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#84b0ff">STEP 01</text>
+      <text x="24" y="78" font-size="24" font-weight="700" fill="#edf0f5">打开实验室</text>
+      <text x="24" y="110" font-size="18" fill="#98a2b3">浏览器直接运行单文件</text>
+      <text x="24" y="136" font-size="18" fill="#98a2b3">或由 Agent 生成预览</text>
+    </g>
+
+    <!-- Arrow 1 -->
+    <path d="M298 113 L320 113 M312 105 L320 113 L312 121" fill="none" stroke="#4f8bff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Step 2 -->
+    <g transform="translate(328 34)">
+      <rect width="260" height="158" rx="14" fill="#191c22" stroke="#2c3340"/>
+      <text x="24" y="40" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#84b0ff">STEP 02</text>
+      <text x="24" y="78" font-size="24" font-weight="700" fill="#edf0f5">混搭 6 维令牌</text>
+      <text x="24" y="110" font-size="18" fill="#98a2b3">主题 · 色温 · 主色 · 字体</text>
+      <text x="24" y="136" font-size="18" fill="#98a2b3">密度 · 材质 · 圆角 · 动效</text>
+    </g>
+
+    <!-- Arrow 2 -->
+    <path d="M596 113 L618 113 M610 105 L618 113 L610 121" fill="none" stroke="#4f8bff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Step 3 -->
+    <g transform="translate(626 34)">
+      <rect width="260" height="158" rx="14" fill="#191c22" stroke="#2c3340"/>
+      <text x="24" y="40" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#84b0ff">STEP 03</text>
+      <text x="24" y="78" font-size="24" font-weight="700" fill="#edf0f5">多场景验证</text>
+      <text x="24" y="110" font-size="18" fill="#98a2b3">切换 4 个真实测试场景</text>
+      <text x="24" y="136" font-size="18" fill="#98a2b3">最多保存 4 组本地快照</text>
+    </g>
+
+    <!-- Arrow 3 -->
+    <path d="M894 113 L916 113 M908 105 L916 113 L908 121" fill="none" stroke="#52cc97" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Step 4 -->
+    <g transform="translate(924 34)">
+      <rect width="246" height="158" rx="14" fill="#132520" stroke="#265445"/>
+      <text x="24" y="40" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#52cc97">STEP 04</text>
+      <text x="24" y="78" font-size="24" font-weight="700" fill="#edf0f5">一键导出</text>
+      <text x="24" y="110" font-size="18" fill="#a7f3d0">复制 Design Brief</text>
+      <text x="24" y="136" font-size="18" fill="#a7f3d0">或 :root CSS Tokens</text>
+    </g>
+  </g>
+</svg>
