@@ -23,7 +23,7 @@ An **explicit opt-in interactive UI style lab**. It creates a polished, zero-dep
 ```text
 Task Progress:
 - [ ] Step 1: Read target project context (name, nav items, KPIs, sample data, brand color, images if any)
-- [ ] Step 2: Copy assets/lab-template.html to a preview path (.ui-lab/changeUI-lab.html or artifact scratch)
+- [ ] Step 2: Copy assets/lab-template.html (and assets/wallpapers/) to a preview path (.ui-lab/changeUI-lab.html + .ui-lab/wallpapers/)
 - [ ] Step 3: Inject project-specific labels & sample content into PROJECT_CONFIG (keep template zero-dependency)
 - [ ] Step 4: Verify no syntax errors / broken layout and present the HTML path clearly to the user
 - [ ] Step 5: When the user pastes back their exported Design Brief / CSS Tokens, apply their exact selections verbatim
