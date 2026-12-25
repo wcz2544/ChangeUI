@@ -18,7 +18,12 @@
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
 
-  --radius-sm: 4px; --radius-md: 7px; --radius-lg: 10px;
+  --radius: 7px;
+  --frame-gap: 6px;
+  --radius-sm: max(2px, calc(var(--radius) * 0.6));
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + var(--frame-gap));
+  --radius-panel: calc(var(--radius) + var(--frame-gap) + 2px);
   --pad-card: 18px; --gap-grid: 16px; --control-h: 36px; --body-size: 14px; --h1-size: 24px; --kpi-size: 30px;
   --motion-scale: 1;
 
@@ -35,10 +40,10 @@
   --code-bg: #12151b;
 }
 
-/* Radius presets */
-[data-radius="sharp"] { --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; }
-[data-radius="balanced"] { --radius-sm: 4px; --radius-md: 7px; --radius-lg: 10px; }
-[data-radius="soft"] { --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; }
+/* Radius presets (optical concentric derivation) */
+[data-radius="sharp"] { --radius: 3px; --frame-gap: 2px; }
+[data-radius="balanced"] { --radius: 7px; --frame-gap: 6px; }
+[data-radius="soft"] { --radius: 12px; --frame-gap: 8px; }
 
 /* Density presets */
 [data-density="compact"] { --pad-card: 12px; --gap-grid: 12px; --control-h: 32px; --body-size: 13px; --h1-size: 21px; --kpi-size: 25px; }
@@ -166,9 +171,38 @@ body.bg-anim[data-bg="grain"] .bg-grain { animation: grainJitter 0.55s steps(4) 
   100% { transform: translate3d(12px, 10px, 0); }
 }
 
-/* Particle Canvas */
-#bgParticles { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; filter: blur(var(--bg-blur, 0px)); }
+/* Particle & Unified Procedural Background Studio Canvas */
+#bgParticles, #bgStudio { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; pointer-events: none; filter: blur(var(--bg-blur, 0px)); }
 [data-bg="particles"] #bgParticles { opacity: 1; }
+[data-bg="paper"] #bgStudio,
+[data-bg="linen"] #bgStudio,
+[data-bg="parchment"] #bgStudio,
+[data-bg="canvas"] #bgStudio,
+[data-bg="caustics"] #bgStudio,
+[data-bg="clouds"] #bgStudio,
+[data-bg="optics"] #bgStudio,
+[data-bg="ripple"] #bgStudio,
+[data-bg="hex"] #bgStudio,
+[data-bg="topo"] #bgStudio,
+[data-bg="asciify"] #bgStudio,
+[data-bg="glyph-rain"] #bgStudio,
+[data-bg="starfield"] #bgStudio,
+[data-bg="dither"] #bgStudio,
+[data-bg="scanlines"] #bgStudio,
+[data-bg="wire-grid"] #bgStudio { opacity: 1; }
+.bg-paper-light {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 280ms var(--ease-expo);
+  background: radial-gradient(480px circle at var(--px, 50%) var(--py, 38%), color-mix(in srgb, #fff 30%, transparent), transparent 68%);
+  mix-blend-mode: soft-light;
+}
+[data-theme="light"] .bg-paper-light {
+  background: radial-gradient(520px circle at var(--px, 50%) var(--py, 38%), color-mix(in srgb, #fff 56%, transparent), transparent 70%);
+  mix-blend-mode: screen;
+}
+[data-bg="paper"] .bg-paper-light,
+[data-bg="linen"] .bg-paper-light,
+[data-bg="parchment"] .bg-paper-light,
+[data-bg="canvas"] .bg-paper-light { opacity: 0.92; }
 
 /* Adaptive Scrim Overlay */
 .bg-scrim { position: absolute; inset: 0; background: var(--canvas); opacity: var(--bg-dim, 0); pointer-events: none; transition: opacity 180ms ease, background-color 260ms var(--ease-smooth); }
@@ -271,22 +305,61 @@ body.fx-aura[data-bg="solid"] .aura-bg, body.fx-aura:not([data-bg]) .aura-bg { o
 /* Subtle compare toggle button */
 .mode-toggle-btn.active { background: var(--accent-soft); color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 body:not([data-bg="solid"]) .rail { background: color-mix(in srgb, var(--sidebar) 84%, transparent); backdrop-filter: blur(18px) saturate(130%); }
-body.bg-has-image .topbar, body[data-bg="mesh"] .topbar, body[data-bg="particles"] .topbar, body[data-bg="horizon"] .topbar { background: color-mix(in srgb, var(--sidebar) 66%, transparent); }
+body:not([data-bg="solid"]) .topbar { background: color-mix(in srgb, var(--sidebar) 68%, transparent); }
 
 /* Shell */
 .app-shell { position: relative; z-index: 1; display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
 @media (max-width: 980px) { .app-shell { grid-template-columns: 1fr; } }
 
-/* Control Rail */
+/* Control Rail with progressive scroll fade mask */
+@property --fade-top { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --fade-bottom { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --sb-alpha { syntax: "<number>"; inherits: false; initial-value: 0; }
 .rail {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 16px;
+  position: sticky; top: 0; height: 100vh;
   background: var(--sidebar); border-right: 1px solid var(--line);
-  display: flex; flex-direction: column; gap: 15px;
+  display: flex; flex-direction: column;
   transition: background-color 260ms var(--ease-smooth), border-color 220ms var(--ease-smooth);
 }
-@media (max-width: 980px) { .rail { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } }
+.rail-head {
+  flex: none; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.rail-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 14px;
+  --sb-alpha: 0;
+  transition: --fade-top 220ms ease, --fade-bottom 220ms ease, --sb-alpha 180ms ease;
+  -webkit-mask-image:
+    linear-gradient(to bottom, rgb(0 0 0 / calc(1 - var(--fade-top))), #000 calc(var(--fade-top) * 28px), #000 calc(100% - var(--fade-bottom) * 28px), rgb(0 0 0 / calc(1 - var(--fade-bottom))));
+  mask-image:
+    linear-gradient(to bottom, rgb(0 0 0 / calc(1 - var(--fade-top))), #000 calc(var(--fade-top) * 28px), #000 calc(100% - var(--fade-bottom) * 28px), rgb(0 0 0 / calc(1 - var(--fade-bottom))));
+}
+.rail-scroll:hover { --sb-alpha: 1; }
+.rail-scroll::-webkit-scrollbar { width: 6px; }
+.rail-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) calc(var(--sb-alpha) * 42%), transparent); border-radius: 999px; }
+.rail-scroll::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--muted) 65%, transparent); }
+.rail-foot {
+  flex: none; padding: 12px 16px 14px; border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+  background: color-mix(in srgb, var(--sidebar) 94%, transparent);
+}
+@media (max-width: 980px) {
+  .rail { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .rail-scroll { overflow-y: visible; -webkit-mask-image: none; mask-image: none; }
+}
 
 .rail-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rail-status-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.reset-btn {
+  height: 22px; padding: 0 7px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+.reset-btn:hover:not(:disabled) { color: var(--text); background: var(--surface-2); border-color: var(--control-line); }
+.reset-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.reset-btn svg { width: 11px; height: 11px; }
 .brand-mark { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
 .brand-mark svg { width: 18px; height: 18px; color: var(--accent-text); }
 
@@ -316,19 +389,127 @@ body.bg-has-image .topbar, body[data-bg="mesh"] .topbar, body[data-bg="particles
 .swatch { height: 26px; border-radius: var(--radius-sm); border: 2px solid transparent; cursor: pointer; position: relative; transition: transform 160ms var(--ease-spring), border-color 160ms ease; }
 .swatch:hover { transform: scale(1.08); }
 .swatch.active { border-color: var(--text); }
-.color-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
-.color-row input[type="color"] { width: 32px; height: 26px; padding: 0; border: 1px solid var(--control-line); border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
-.color-hex { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.color-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.color-row input[type="color"] { width: 28px; height: 28px; padding: 0; border: 1px solid var(--control-line); border-radius: var(--radius-sm); background: transparent; cursor: pointer; flex: none; }
+.color-hex-input {
+  flex: 1; min-width: 0; height: 28px; padding: 0 8px; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums;
+  text-transform: uppercase; transition: border-color 150ms ease, background-color 150ms ease;
+}
+.color-hex-input:focus { outline: none; border-color: var(--accent); background: var(--surface-2); }
+.color-hex-input.is-bad { border-color: var(--danger); }
+.eyedropper-btn {
+  width: 28px; height: 28px; flex: none; padding: 0; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  display: grid; place-items: center; cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+.eyedropper-btn:hover { color: var(--text); background: var(--surface-hover); border-color: var(--control-line); }
+.eyedropper-btn[hidden] { display: none; }
 
-/* Toggle switches */
-.fx-list { display: flex; flex-direction: column; gap: 4px; }
-.fx-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 5px 8px; border-radius: var(--radius-sm); cursor: pointer; transition: background-color 120ms ease; user-select: none; }
+/* Inline-label precision Scrubber (drag + keyboard, auto-hiding thumb) */
+.scrubber {
+  position: relative; width: 100%; height: 30px; border-radius: var(--radius-sm);
+  background: var(--surface-2); border: 1px solid var(--line);
+  overflow: hidden; cursor: ew-resize; user-select: none; touch-action: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.scrubber:hover { border-color: var(--control-line); background: color-mix(in srgb, var(--surface-hover) 72%, var(--surface-2)); }
+.scrubber:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scrubber.is-lg { height: var(--control-h); border-radius: var(--radius-md); }
+.scrubber-fill {
+  position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 18%, transparent);
+  pointer-events: none; transform-origin: left center;
+  transition: transform 140ms var(--ease-expo);
+}
+.scrubber.is-dragging .scrubber-fill, .scrubber.is-dragging .scrubber-thumb-wrap { transition: none; }
+.scrubber-thumb-wrap {
+  position: absolute; inset: 0; pointer-events: none; transition: transform 140ms var(--ease-expo);
+}
+.scrubber-thumb {
+  position: absolute; top: 50%; left: 0; width: 3px; height: 14px; border-radius: 999px;
+  background: var(--accent); transform: translate(-50%, -50%) scaleY(0.75);
+  opacity: 0.45; transition: opacity 150ms ease, transform 200ms var(--ease-spring);
+}
+.scrubber:hover .scrubber-thumb, .scrubber.is-dragging .scrubber-thumb { opacity: 0.95; transform: translate(-50%, -50%) scaleY(1); }
+.scrubber.thumb-over-text .scrubber-thumb { opacity: 0 !important; }
+.scrubber-label {
+  position: absolute; top: 50%; left: 10px; transform: translateY(-50%);
+  font-size: 11.5px; font-weight: 500; color: var(--text); pointer-events: none; white-space: nowrap;
+}
+.scrubber-val {
+  position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+  font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums;
+  color: var(--muted); pointer-events: none; white-space: nowrap;
+}
+
+/* Conditional Visibility & Advanced Disclosure */
+.ctrl-cond[hidden] { display: none !important; }
+.adv-toggle {
+  width: 100%; height: 28px; padding: 0 8px; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+  font-size: 11.5px; font-weight: 500; display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+.adv-toggle:hover { color: var(--text); background: var(--surface-2); border-color: var(--control-line); }
+.adv-toggle-left { display: inline-flex; align-items: center; gap: 6px; }
+.adv-toggle svg { width: 13px; height: 13px; transition: transform 200ms var(--ease-expo); }
+.adv-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.adv-body { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+.adv-body[hidden] { display: none !important; }
+
+/* Export Dropdown Menu (Copy for AI Pack) */
+.export-row { display: flex; gap: 6px; position: relative; }
+.export-row .btn-main { flex: 1; min-width: 0; }
+.export-menu-btn { width: var(--control-h); padding: 0; flex: none; }
+.export-menu-btn svg { width: 14px; height: 14px; transition: transform 180ms var(--ease-expo); }
+.export-menu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.export-popover {
+  position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; z-index: 50;
+  border-radius: var(--radius-lg); background: var(--surface);
+  border: 1px solid var(--control-line); box-shadow: 0 18px 46px rgb(0 0 0 / 38%);
+  padding: 5px; display: none; flex-direction: column; gap: 2px;
+  transform-origin: bottom center; animation: popIn 180ms var(--ease-expo) both;
+}
+.export-popover.open { display: flex; }
+@keyframes popIn { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.export-item {
+  width: 100%; border: 0; background: transparent; color: var(--text); text-align: left;
+  padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer;
+  display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 500;
+  transition: background-color 120ms ease;
+}
+.export-item:hover { background: var(--surface-hover); }
+.export-item svg { width: 14px; height: 14px; color: var(--muted); flex: none; }
+.export-item:hover svg { color: var(--accent-text); }
+.export-item-meta { display: flex; flex-direction: column; min-width: 0; }
+.export-item-sub { font-size: 10.5px; color: var(--muted); font-weight: 400; }
+.export-sep { height: 1px; background: var(--line); margin: 3px 6px; }
+
+/* Toggle switches (button role="switch" — 100% reliable click & keyboard across browsers) */
+.fx-list { display: flex; flex-direction: column; gap: 3px; }
+.fx-item {
+  width: 100%; border: 0; background: transparent; color: var(--text); font: inherit;
+  display: flex; align-items: center; justify-content: space-between; font-size: 12px;
+  padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer; text-align: left;
+  transition: background-color 120ms ease, color 120ms ease; user-select: none;
+}
 .fx-item:hover { background: var(--surface-2); }
-.fx-item input { position: absolute; opacity: 0; pointer-events: none; }
-.switch { width: 28px; height: 16px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--control-line); position: relative; flex: none; transition: background-color 180ms ease, border-color 180ms ease; }
-.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); transition: transform 240ms var(--ease-spring), background-color 180ms ease; }
-.fx-item input:checked + .switch { background: var(--accent-solid); border-color: var(--accent-solid); }
-.fx-item input:checked + .switch::after { transform: translateX(12px); background: var(--accent-ink); }
+.fx-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fx-item .switch {
+  width: 30px; height: 17px; border-radius: 999px; background: var(--surface-2);
+  border: 1px solid var(--control-line); position: relative; flex: none; display: inline-block;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.fx-item .switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px;
+  border-radius: 50%; background: var(--muted);
+  transition: transform 220ms var(--ease-spring), background-color 180ms ease;
+}
+.fx-item[aria-checked="true"] .switch { background: var(--accent-solid); border-color: var(--accent-solid); }
+.fx-item[aria-checked="true"] .switch::after { transform: translateX(13px); background: var(--accent-ink); }
+.fx-item[aria-checked="false"] { color: var(--muted); }
 
 .rail-divider { height: 1px; background: var(--line); }
 .export-stack { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 4px; }
@@ -754,9 +935,79 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
 .modal-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; font-size: 13px; cursor: pointer; }
 .modal-item:hover { background: var(--surface-hover); }
 
+/* Landing Page Preview Scene */
+.lp-hero {
+  position: relative; padding: 36px 28px; border-radius: var(--radius-lg);
+  background: var(--card-bg); border: var(--card-border); box-shadow: var(--card-shadow); backdrop-filter: var(--card-backdrop);
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 28px; align-items: center; overflow: hidden;
+}
+@media (max-width: 920px) { .lp-hero { grid-template-columns: 1fr; padding: 26px 20px; } }
+.lp-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); margin-bottom: 14px;
+}
+.lp-h1 {
+  margin: 0; font-family: var(--font-heading); font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 700; letter-spacing: -0.028em; line-height: 1.14;
+}
+.lp-lead { margin: 14px 0 22px; color: var(--muted); font-size: 14.5px; line-height: 1.65; max-width: 48ch; }
+.lp-mock {
+  border-radius: var(--radius-lg); border: 1px solid var(--control-line);
+  background: color-mix(in srgb, var(--sidebar) 88%, transparent);
+  padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 22%);
+}
+.lp-mock-bar { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.lp-mock-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--control-line); }
+.lp-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-grid); }
+.lp-bento .span-2 { grid-column: span 2; }
+@media (max-width: 920px) { .lp-bento { grid-template-columns: 1fr; } .lp-bento .span-2 { grid-column: auto !important; } }
+.lp-quote { font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 0 0 14px; }
+.lp-author { display: flex; align-items: center; gap: 10px; }
+.lp-cta-band {
+  padding: 28px; border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--surface) 90%, transparent));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+}
+.lp-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .lp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lp-metric-box { padding: 14px 16px; border-radius: var(--radius-md); background: var(--card-bg); border: var(--card-border); backdrop-filter: var(--card-backdrop); }
+.lp-metric-v { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.lp-metric-k { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* View transition for smooth theme flips */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; animation-timing-function: var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)); }
+
+/* Accessibility Media Queries */
+@media (prefers-contrast: more) {
+  :root {
+    --line: rgb(255 255 255 / 22%);
+    --control-line: rgb(255 255 255 / 38%);
+  }
+  [data-theme="light"] {
+    --line: rgb(15 23 42 / 22%);
+    --control-line: rgb(15 23 42 / 38%);
+  }
+  .card { border-width: 1px; border-color: var(--control-line); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .rail, .wp-modal, [data-material="glass"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .topbar { background: var(--sidebar) !important; }
+  .rail { background: var(--sidebar) !important; }
+  [data-material="glass"] { --card-bg: var(--surface); --card-backdrop: none; }
+  .wp-modal { background: var(--surface) !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 </style>
 </head>
@@ -770,6 +1021,8 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
   </div>
   <div class="bg-pattern"></div>
   <canvas id="bgParticles"></canvas>
+  <canvas id="bgStudio"></canvas>
+  <div class="bg-paper-light" id="bgPaperLight"></div>
   <div class="bg-grain"></div>
   <div class="aura-bg"><div class="aura-blob b1"></div><div class="aura-blob b2"></div></div>
   <div class="bg-scrim"></div>
@@ -778,156 +1031,207 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
 <div class="app-shell">
   <!-- Control Rail -->
   <aside class="rail" aria-label="风格与动效控制台">
-    <div class="rail-brand">
-      <div class="brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><circle cx="17" cy="17" r="4"/></svg>
-        <span>changeUI-V2</span>
-      </div>
-      <span id="contrastBadge" class="badge ok">AA 6.2:1</span>
-    </div>
-
-    <div class="ctrl-group">
-      <div class="ctrl-label"><span>主题 &amp; 色温</span></div>
-      <div class="ctrl-row">
-        <button class="chip-btn active" data-theme="dark">深色 Dark</button>
-        <button class="chip-btn" data-theme="light">浅色 Light</button>
-      </div>
-      <div class="ctrl-row-3">
-        <button class="chip-btn active" data-tint="cool">冷灰</button>
-        <button class="chip-btn" data-tint="pure">纯中性</button>
-        <button class="chip-btn" data-tint="warm">暖纸感</button>
-      </div>
-    </div>
-
-    <div class="ctrl-group">
-      <div class="ctrl-label">
-        <span>背景 &amp; 壁纸</span>
-        <button type="button" class="bg-anim-pill is-on" id="bgAnimToggle" role="switch" aria-checked="true" title="开关背景流动 / 呼吸 / 粒子动态效果">
-          <span>动态</span>
-          <span class="switch" aria-hidden="true"></span>
+    <div class="rail-head">
+      <div class="rail-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><circle cx="17" cy="17" r="4"/></svg>
+          <span>changeUI-V2</span>
+        </div>
+        <button type="button" class="reset-btn" id="resetBtn" disabled title="恢复全部默认参数">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          重置
         </button>
       </div>
-      <div class="ctrl-row" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
-        <button class="chip-btn active" data-bg-opt="solid" style="padding:0 4px;">纯色</button>
-        <button class="chip-btn" data-bg-opt="mesh" style="padding:0 4px;">极光</button>
-        <button class="chip-btn" data-bg-opt="particles" style="padding:0 4px;">粒子</button>
-        <button class="chip-btn" data-bg-opt="grain" style="padding:0 4px;">噪点</button>
-      </div>
-      <div class="ctrl-row-3" style="gap:5px;">
-        <button class="chip-btn" data-bg-opt="dots">点阵</button>
-        <button class="chip-btn" data-bg-opt="grid">网格</button>
-        <button class="chip-btn" data-bg-opt="horizon">地平光</button>
-      </div>
-      <button type="button" class="wp-trigger" id="openWpLibBtn" aria-haspopup="dialog">
-        <span class="wp-trigger-thumb" id="wpTriggerThumb">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-6 6-3-3-4 4"/></svg>
-        </span>
-        <span class="wp-trigger-info">
-          <span class="wp-trigger-title" id="wpTriggerTitle">高清壁纸模板库</span>
-          <span class="wp-trigger-sub" id="wpTriggerSub">11 款 HD · 点击挑选</span>
-        </span>
-        <span class="badge accent" style="flex:none;">浏览</span>
-      </button>
-      <div style="display:flex;gap:6px;">
-        <input type="file" id="bgUploadInput" accept="image/*" hidden />
-        <button class="chip-btn" id="bgUploadBtn" style="flex:1;height:28px;font-size:11.5px;">上传本地图片</button>
-        <button class="chip-btn" id="bgClearCustomBtn" style="height:28px;font-size:11.5px;display:none;flex:none;">清除</button>
-      </div>
-      <div class="bg-sliders" id="bgSliders">
-        <label class="bg-slider-item">
-          <span>遮罩 <span class="num" id="bgDimVal">0%</span></span>
-          <input type="range" id="bgDimSlider" min="0" max="88" value="0" />
-        </label>
-        <label class="bg-slider-item">
-          <span>模糊 <span class="num" id="bgBlurVal">0px</span></span>
-          <input type="range" id="bgBlurSlider" min="0" max="20" value="0" />
-        </label>
+      <div class="rail-status-row">
+        <span id="contrastBadge" class="badge ok" title="主按钮文字与背景的 WCAG 对比度">AA 6.2:1</span>
+        <span id="railHint" style="font-size:10.5px;color:var(--muted);">按 <span class="kbd">D</span> 切深浅 · 链接同步</span>
       </div>
     </div>
 
-    <div class="ctrl-group">
-      <div class="ctrl-label"><span>主色 Accent</span></div>
-      <div class="swatches" id="swatches"></div>
-      <div class="color-row">
-        <input type="color" id="accentPicker" value="#4f8bff" aria-label="自定义主色" />
-        <span class="color-hex" id="accentHex">#4F8BFF</span>
+    <div class="rail-scroll" id="railScroll">
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>主题 &amp; 色温</span></div>
+        <div class="ctrl-row">
+          <button class="chip-btn active" data-theme="dark">深色 Dark</button>
+          <button class="chip-btn" data-theme="light">浅色 Light</button>
+        </div>
+        <div class="ctrl-row-3">
+          <button class="chip-btn active" data-tint="cool">冷灰</button>
+          <button class="chip-btn" data-tint="pure">纯中性</button>
+          <button class="chip-btn" data-tint="warm">暖纸感</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">
+          <span>背景 &amp; 材质纹理</span>
+          <button type="button" class="bg-anim-pill is-on ctrl-cond" id="bgAnimToggle" data-bg-when="anim" role="switch" aria-checked="true" title="开关背景流动 / 呼吸 / 粒子动态效果">
+            <span>动态</span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ctrl-row-3" style="gap:5px;">
+          <button class="chip-btn active" data-bg-opt="solid">纯色</button>
+          <button class="chip-btn" data-bg-opt="mesh">极光</button>
+          <button class="chip-btn" data-bg-opt="paper">纸纹</button>
+          <button class="chip-btn" data-bg-opt="ripple">波纹</button>
+          <button class="chip-btn" data-bg-opt="hex">蜂巢</button>
+          <button class="chip-btn" data-bg-opt="asciify">ASCII</button>
+        </div>
+        <button type="button" class="wp-trigger" id="openWpLibBtn" aria-haspopup="dialog">
+          <span class="wp-trigger-thumb" id="wpTriggerThumb">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-6 6-3-3-4 4"/></svg>
+          </span>
+          <span class="wp-trigger-info">
+            <span class="wp-trigger-title" id="wpTriggerTitle">背景模板库</span>
+            <span class="wp-trigger-sub" id="wpTriggerSub">22 纹理 · 11 壁纸 · 点击挑选</span>
+          </span>
+          <span class="badge accent" style="flex:none;">浏览</span>
+        </button>
+        <div style="display:flex;gap:6px;">
+          <input type="file" id="bgUploadInput" accept="image/*" hidden />
+          <button class="chip-btn" id="bgUploadBtn" style="flex:1;height:28px;font-size:11.5px;">上传本地图片</button>
+          <button class="chip-btn" id="bgClearCustomBtn" style="height:28px;font-size:11.5px;display:none;flex:none;">清除</button>
+        </div>
+        <div class="bg-sliders ctrl-cond" id="bgSliders" data-bg-when="sliders" hidden>
+          <div class="scrubber" id="bgDimScrubber" role="slider" tabindex="0" aria-label="背景遮罩" aria-valuemin="0" aria-valuemax="88" aria-valuenow="0">
+            <div class="scrubber-fill"></div>
+            <div class="scrubber-thumb-wrap"><div class="scrubber-thumb"></div></div>
+            <span class="scrubber-label">遮罩</span>
+            <span class="scrubber-val">0%</span>
+          </div>
+          <div class="scrubber" id="bgBlurScrubber" role="slider" tabindex="0" aria-label="背景模糊" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+            <div class="scrubber-fill"></div>
+            <div class="scrubber-thumb-wrap"><div class="scrubber-thumb"></div></div>
+            <span class="scrubber-label">模糊</span>
+            <span class="scrubber-val">0px</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>主色 Accent</span><span id="accentContrastSub" style="text-transform:none;font-weight:500;font-size:10.5px;"></span></div>
+        <div class="swatches" id="swatches"></div>
+        <div class="color-row">
+          <input type="color" id="accentPicker" value="#4f8bff" aria-label="自定义主色" />
+          <input type="text" id="accentHexInput" class="color-hex-input" value="#4F8BFF" spellcheck="false" autocomplete="off" aria-label="十六进制色值" />
+          <button type="button" class="eyedropper-btn" id="eyeDropperBtn" hidden title="从屏幕取色" aria-label="从屏幕取色">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>字体 &amp; 密度</span></div>
+        <div class="ctrl-row">
+          <button class="chip-btn active" data-font="sans">干净无衬线</button>
+          <button class="chip-btn" data-font="serif">衬线标题</button>
+          <button class="chip-btn" data-font="geo">几何现代</button>
+          <button class="chip-btn" data-font="mono">技术等宽</button>
+        </div>
+        <div class="ctrl-row-3">
+          <button class="chip-btn" data-density="compact">紧凑</button>
+          <button class="chip-btn active" data-density="balanced">均衡</button>
+          <button class="chip-btn" data-density="airy">宽松</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>材质 &amp; 圆角</span></div>
+        <div class="ctrl-row-3">
+          <button class="chip-btn active" data-material="tonal">色阶</button>
+          <button class="chip-btn" data-material="bordered">细线</button>
+          <button class="chip-btn" data-material="elevated">柔影</button>
+        </div>
+        <div class="ctrl-row">
+          <button class="chip-btn" data-material="glass">毛玻璃</button>
+          <button class="chip-btn" data-material="paper">纸感无框</button>
+        </div>
+        <div class="ctrl-row-3">
+          <button class="chip-btn" data-radius="sharp">锐利 3px</button>
+          <button class="chip-btn active" data-radius="balanced">均衡 7px</button>
+          <button class="chip-btn" data-radius="soft">柔和 12px</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>动效强度</span><span id="motionLabel" style="text-transform:none;font-weight:500;">Balanced</span></div>
+        <div class="ctrl-row-3">
+          <button class="chip-btn" data-motion-level="subtle">克制</button>
+          <button class="chip-btn active" data-motion-level="balanced">均衡</button>
+          <button class="chip-btn" data-motion-level="expressive">炫酷</button>
+        </div>
+        <button type="button" class="adv-toggle" id="advToggleBtn" aria-expanded="false" aria-controls="advMotionBody">
+          <span class="adv-toggle-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            <span>高级动效与转场</span>
+          </span>
+          <span class="badge" id="advCountBadge">7/7 · Push</span>
+        </button>
+        <div class="adv-body" id="advMotionBody" hidden>
+          <div class="fx-list">
+            <button type="button" role="switch" aria-checked="true" class="fx-item" data-fx="fx-spotlight"><span>聚光灯边框跟随</span><span class="switch" aria-hidden="true"></span></button>
+            <button type="button" role="switch" aria-checked="true" class="fx-item" data-fx="fx-tilt"><span>微幅 3D 透视倾斜</span><span class="switch" aria-hidden="true"></span></button>
+            <button type="button" role="switch" aria-checked="true" class="fx-item" data-fx="fx-slide"><span>流体滑动指示块</span><span class="switch" aria-hidden="true"></span></button>
+            <button type="button" role="switch" aria-checked="true" class="fx-item" data-fx="fx-reveal"><span>模糊错落进场</span><span class="switch" aria-hidden="true"></span></button>
+            <button type="button" role="switch" aria-checked="true" class="fx-item" data-fx="fx-sheen"><span>扫光 &amp; 磁吸按钮</span><span class="switch" aria-hidden="true"></span></button>
+            <button type="button" role="switch" aria-checked="true" class="fx-item" data-fx="fx-counter"><span>数字滚动计数</span><span class="switch" aria-hidden="true"></span></button>
+            <button type="button" role="switch" aria-checked="true" class="fx-item" data-fx="fx-aura"><span>单色氛围微光</span><span class="switch" aria-hidden="true"></span></button>
+          </div>
+          <div class="ctrl-label" style="margin-top:4px;"><span>页面切换转场</span><span id="transLabel" style="text-transform:none;font-weight:500;">Push</span></div>
+          <div class="ctrl-row-3" style="gap:5px;">
+            <button class="chip-btn active" data-transition="push">推入</button>
+            <button class="chip-btn" data-transition="cover">覆盖</button>
+            <button class="chip-btn" data-transition="zoom">缩放</button>
+            <button class="chip-btn" data-transition="morph">平滑</button>
+            <button class="chip-btn" data-transition="wipe">擦除</button>
+            <button class="chip-btn" data-transition="fade">淡入</button>
+          </div>
+          <button class="btn" id="replayBtn" style="width:100%;height:30px;font-size:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            重播进场 &amp; 计数动效
+          </button>
+        </div>
+      </div>
+
+      <div class="rail-divider"></div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>快照对比 (最多 4 份)</span><button id="saveSnapBtn" class="chip-btn" style="height:22px;font-size:11px;padding:0 7px;">+ 保存</button></div>
+        <div class="snap-row" id="snapRow"></div>
       </div>
     </div>
 
-    <div class="ctrl-group">
-      <div class="ctrl-label"><span>字体 &amp; 密度</span></div>
-      <div class="ctrl-row">
-        <button class="chip-btn active" data-font="sans">干净无衬线</button>
-        <button class="chip-btn" data-font="serif">衬线标题</button>
-        <button class="chip-btn" data-font="geo">几何现代</button>
-        <button class="chip-btn" data-font="mono">技术等宽</button>
+    <div class="rail-foot">
+      <div class="export-row">
+        <button class="btn btn-primary btn-sheen btn-magnetic btn-main" id="exportAiBtn">复制 AI 交付包</button>
+        <button class="btn export-menu-btn" id="exportMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="更多导出格式" title="选择导出格式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="export-popover" id="exportPopover" role="menu" aria-label="导出格式">
+          <button type="button" class="export-item" role="menuitem" data-export="ai">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+            <span class="export-item-meta"><span>AI 交付包（含代码片段）</span><span class="export-item-sub">Design Brief + 仅启用动效源码</span></span>
+          </button>
+          <button type="button" class="export-item" role="menuitem" data-export="css">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+            <span class="export-item-meta"><span>完整 CSS Tokens</span><span class="export-item-sub">色彩 / 字体 / 密度 / 材质 / 无障碍</span></span>
+          </button>
+          <button type="button" class="export-item" role="menuitem" data-export="tailwind">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12c1.5-3 4-4.5 7.5-4.5 2.5 0 4 1.5 5 3 1 1.5 2 2 3.5 2-1.5 3-4 4.5-7.5 4.5-2.5 0-4-1.5-5-3-1-1.5-2-2-3.5-2Z"/></svg>
+            <span class="export-item-meta"><span>Tailwind v4 @theme</span><span class="export-item-sub">直接粘贴至 globals.css</span></span>
+          </button>
+          <button type="button" class="export-item" role="menuitem" data-export="brief">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+            <span class="export-item-meta"><span>Design Brief 简洁清单</span><span class="export-item-sub">结构化配置摘要</span></span>
+          </button>
+          <div class="export-sep"></div>
+          <button type="button" class="export-item" role="menuitem" data-export="url">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span class="export-item-meta"><span>复制当前配置链接</span><span class="export-item-sub">含 URL Hash 参数可分享</span></span>
+          </button>
+        </div>
       </div>
-      <div class="ctrl-row-3">
-        <button class="chip-btn" data-density="compact">紧凑</button>
-        <button class="chip-btn active" data-density="balanced">均衡</button>
-        <button class="chip-btn" data-density="airy">宽松</button>
-      </div>
-    </div>
-
-    <div class="ctrl-group">
-      <div class="ctrl-label"><span>材质 &amp; 圆角</span></div>
-      <div class="ctrl-row-3">
-        <button class="chip-btn active" data-material="tonal">色阶</button>
-        <button class="chip-btn" data-material="bordered">细线</button>
-        <button class="chip-btn" data-material="elevated">柔影</button>
-      </div>
-      <div class="ctrl-row">
-        <button class="chip-btn" data-material="glass">毛玻璃</button>
-        <button class="chip-btn" data-material="paper">纸感无框</button>
-      </div>
-      <div class="ctrl-row-3">
-        <button class="chip-btn" data-radius="sharp">锐利 3px</button>
-        <button class="chip-btn active" data-radius="balanced">均衡 7px</button>
-        <button class="chip-btn" data-radius="soft">柔和 12px</button>
-      </div>
-    </div>
-
-    <div class="ctrl-group">
-      <div class="ctrl-label"><span>动效实验室</span><span id="motionLabel" style="text-transform:none;font-weight:500;">Balanced</span></div>
-      <div class="ctrl-row-3">
-        <button class="chip-btn" data-motion-level="subtle">克制</button>
-        <button class="chip-btn active" data-motion-level="balanced">均衡</button>
-        <button class="chip-btn" data-motion-level="expressive">炫酷</button>
-      </div>
-      <div class="fx-list">
-        <label class="fx-item"><span>聚光灯边框跟随</span><input type="checkbox" data-fx="fx-spotlight" checked><span class="switch"></span></label>
-        <label class="fx-item"><span>微幅 3D 透视倾斜</span><input type="checkbox" data-fx="fx-tilt" checked><span class="switch"></span></label>
-        <label class="fx-item"><span>流体滑动指示块</span><input type="checkbox" data-fx="fx-slide" checked><span class="switch"></span></label>
-        <label class="fx-item"><span>模糊错落进场</span><input type="checkbox" data-fx="fx-reveal" checked><span class="switch"></span></label>
-        <label class="fx-item"><span>扫光 &amp; 磁吸按钮</span><input type="checkbox" data-fx="fx-sheen" checked><span class="switch"></span></label>
-        <label class="fx-item"><span>数字滚动计数</span><input type="checkbox" data-fx="fx-counter" checked><span class="switch"></span></label>
-        <label class="fx-item"><span>单色氛围微光</span><input type="checkbox" data-fx="fx-aura" checked><span class="switch"></span></label>
-      </div>
-      <div class="ctrl-label"><span>页面切换转场</span><span id="transLabel" style="text-transform:none;font-weight:500;">Push</span></div>
-      <div class="ctrl-row-3" style="gap:5px;">
-        <button class="chip-btn active" data-transition="push">推入</button>
-        <button class="chip-btn" data-transition="cover">覆盖</button>
-        <button class="chip-btn" data-transition="zoom">缩放</button>
-        <button class="chip-btn" data-transition="morph">平滑</button>
-        <button class="chip-btn" data-transition="wipe">擦除</button>
-        <button class="chip-btn" data-transition="fade">淡入</button>
-      </div>
-      <button class="btn" id="replayBtn" style="width:100%;height:32px;font-size:12px;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-        重播进场 &amp; 计数动效
-      </button>
-    </div>
-
-    <div class="rail-divider"></div>
-
-    <div class="ctrl-group">
-      <div class="ctrl-label"><span>快照对比 (最多 4 份)</span><button id="saveSnapBtn" class="chip-btn" style="height:22px;font-size:11px;padding:0 7px;">+ 保存</button></div>
-      <div class="snap-row" id="snapRow"></div>
-    </div>
-
-    <div class="export-stack">
-      <button class="btn btn-primary btn-sheen btn-magnetic" id="exportBriefBtn">复制 Design Brief</button>
-      <button class="btn" id="exportCssBtn">复制 CSS Tokens</button>
     </div>
   </aside>
 
@@ -942,6 +1246,7 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
           <button role="tab" data-tab="components">组件</button>
           <button role="tab" data-tab="data">数据</button>
           <button role="tab" data-tab="editorial">排版</button>
+          <button role="tab" data-tab="landing">落地页</button>
         </div>
       </div>
       <div class="topbar-right">
@@ -1035,11 +1340,11 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
                     </div>
                   </div>
                 </div>
-                <div class="field">
-                  <label>响应阈值：<span class="num" id="ovRangeVal">68%</span></label>
-                  <div class="range-row">
-                    <input type="range" id="ovRange" min="0" max="100" value="68" />
-                  </div>
+                <div class="scrubber is-lg" id="ovThresholdScrubber" role="slider" tabindex="0" aria-label="响应阈值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68">
+                  <div class="scrubber-fill"></div>
+                  <div class="scrubber-thumb-wrap"><div class="scrubber-thumb"></div></div>
+                  <span class="scrubber-label">响应阈值</span>
+                  <span class="scrubber-val">68%</span>
                 </div>
                 <div class="check-row">
                   <label class="check-lbl"><input type="checkbox" checked /> 自动同步令牌</label>
@@ -1191,9 +1496,11 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
                     <label class="check-lbl"><input type="radio" name="rDemo" /> 手动</label>
                   </div>
                 </div>
-                <div class="field">
-                  <label>背景透明度：<span class="num" id="compRangeVal">72%</span></label>
-                  <div class="range-row"><input type="range" id="compRange" min="20" max="100" value="72" /></div>
+                <div class="scrubber is-lg" id="compOpacityScrubber" role="slider" tabindex="0" aria-label="背景透明度" aria-valuemin="20" aria-valuemax="100" aria-valuenow="72">
+                  <div class="scrubber-fill"></div>
+                  <div class="scrubber-thumb-wrap"><div class="scrubber-thumb"></div></div>
+                  <span class="scrubber-label">背景透明度</span>
+                  <span class="scrubber-val">72%</span>
                 </div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
                   <div class="avatar-stack">
@@ -1441,6 +1748,89 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
           <section class="grid-3" id="galleryGrid"></section>
         </div>
 
+        <!-- TAB 5: 落地页 (Landing Showcase) -->
+        <div class="tab-panel" id="panel-landing" role="tabpanel">
+          <section class="lp-hero reveal" style="--i:0">
+            <div>
+              <span class="lp-eyebrow"><span class="dot"></span>Design System Lab · 实时预览</span>
+              <h1 class="lp-h1" id="lpHeroTitle">让每一套界面决策<br/>在落地前就足够确定</h1>
+              <p class="lp-lead" id="lpHeroLead">在同一画布上校验深浅主题、中性色温、高清壁纸、毛玻璃层叠与动效曲线，一键导出完整 CSS Tokens、Tailwind v4 配置或带代码片段的 AI 交付包。</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary btn-lg btn-sheen btn-magnetic" id="lpPrimaryCta">立即导出 AI 交付包</button>
+                <button class="btn btn-lg" id="lpSecondaryCta">浏览高清壁纸</button>
+              </div>
+            </div>
+            <div class="lp-mock tilt-card">
+              <div class="lp-mock-bar">
+                <span class="lp-mock-dot"></span><span class="lp-mock-dot"></span><span class="lp-mock-dot"></span>
+                <span style="margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);">preview · live</span>
+              </div>
+              <div class="media-frame" id="landingMockMedia" style="height:152px;"></div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+                <div class="kv-box" style="padding:8px 10px;"><div class="kv-k">对比度</div><div class="kv-v num" id="lpMockContrast">AA</div></div>
+                <div class="kv-box" style="padding:8px 10px;"><div class="kv-k">材质</div><div class="kv-v" id="lpMockMat">Tonal</div></div>
+                <div class="kv-box" style="padding:8px 10px;"><div class="kv-k">圆角</div><div class="kv-v num" id="lpMockRad">7px</div></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="lp-metrics reveal" style="--i:1">
+            <div class="lp-metric-box"><div class="lp-metric-v num">5 场景</div><div class="lp-metric-k">全维度界面验证</div></div>
+            <div class="lp-metric-box"><div class="lp-metric-v num">11 款</div><div class="lp-metric-k">HD 本地离线壁纸</div></div>
+            <div class="lp-metric-box"><div class="lp-metric-v num">0 依赖</div><div class="lp-metric-k">单文件双击即开</div></div>
+            <div class="lp-metric-box"><div class="lp-metric-v num">OKLab</div><div class="lp-metric-k">感知均匀色彩推导</div></div>
+          </section>
+
+          <section class="lp-bento">
+            <div class="card tilt-card reveal span-2" style="--i:2">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Bento · 令牌驱动的一致性架构</h2>
+                  <p class="card-desc">从卡片圆角到边框对比度，遵循同心几何与系统无障碍偏好</p>
+                </div>
+                <span class="badge accent">Concentric Radii</span>
+              </div>
+              <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div class="kv-box"><div class="kv-k">外框圆角</div><div class="kv-v num" id="lpRadOuter">13px</div></div>
+                <div class="kv-box"><div class="kv-k">控件圆角</div><div class="kv-v num" id="lpRadInner">7px</div></div>
+                <div class="kv-box"><div class="kv-k">系统降透明</div><div class="kv-v">自动回退</div></div>
+              </div>
+            </div>
+            <div class="card tilt-card reveal" style="--i:3">
+              <div class="card-head"><h2 class="card-title">即拷即用代码包</h2><span class="badge ok">Diff-only</span></div>
+              <p class="card-desc" style="font-size:12.5px;line-height:1.65;">导出时自动只打包当前启用的动效与背景配方，配合 Tailwind v4 <span class="inline-code">@theme</span>，大幅减少二次还原偏差。</p>
+            </div>
+          </section>
+
+          <section class="grid-2">
+            <div class="card reveal" style="--i:4">
+              <p class="lp-quote">“在落地前同时对比暖纸感与冷灰工具风，并把最终参数直接变成 URL 链接发给设计评审，整个沟通周期缩短了一半。”</p>
+              <div class="lp-author">
+                <div class="avatar a1" style="margin-left:0;">LY</div>
+                <div><div style="font-size:13px;font-weight:600;">林远</div><div style="font-size:11.5px;color:var(--muted);">产品设计负责人</div></div>
+              </div>
+            </div>
+            <div class="card reveal" style="--i:5">
+              <p class="lp-quote">“导出的 AI 交付包不仅有色值，还有精确的密度、材质、曲线和动效配方，直接粘贴就能稳定复现实验室里的手感。”</p>
+              <div class="lp-author">
+                <div class="avatar a2" style="margin-left:0;">CH</div>
+                <div><div style="font-size:13px;font-weight:600;">陈浩</div><div style="font-size:11.5px;color:var(--muted);">前端架构师</div></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="lp-cta-band reveal" style="--i:6">
+            <div>
+              <h2 style="margin:0;font-family:var(--font-heading);font-size:20px;font-weight:600;">满意当前组合了吗？</h2>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">保存一份配置链接，或直接复制完整交付包应用到项目。</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn" id="lpCopyUrlBtn">复制配置链接</button>
+              <button class="btn btn-primary btn-sheen btn-magnetic" id="lpCopyCssBtn">复制 CSS Tokens</button>
+            </div>
+          </section>
+        </div>
+
       </div>
 
       <!-- 4-Scheme Compare View -->
@@ -1449,19 +1839,28 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
   </div>
 </div>
 
-<!-- Wallpaper Template Library Modal -->
-<div class="modal-backdrop wp-modal-backdrop" id="wpModal" role="dialog" aria-modal="true" aria-label="高清壁纸模板库">
-  <div class="wp-modal">
-    <div class="wp-modal-head">
-      <div>
-        <div style="font-family:var(--font-heading);font-size:16px;font-weight:600;">高清壁纸模板库</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;">11 张 1344×756 HD 壁纸 · 点击即实时铺设预览，搭配「毛玻璃」材质更出彩</div>
+<!-- Unified Background Template Library Modal (Procedural Textures + HD Wallpapers) -->
+<div class="modal-backdrop wp-modal-backdrop" id="wpModal" role="dialog" aria-modal="true" aria-label="背景模板库">
+  <div class="wp-modal" style="max-width:960px;">
+    <div class="wp-modal-head" style="flex-direction:column;align-items:stretch;gap:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;">
+          <div>
+            <div style="font-family:var(--font-heading);font-size:16px;font-weight:600;">背景模板库</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">22 款实时程序化纹理 + 11 张 HD 壁纸 · 点击即刻铺设在页面后方预览</div>
+          </div>
+          <div class="seg" id="wpSourceSeg" role="tablist" aria-label="背景来源">
+            <div class="seg-thumb"></div>
+            <button type="button" class="active" data-wp-src="proc">程序纹理 (22)</button>
+            <button type="button" data-wp-src="wallpapers">高清壁纸 (11)</button>
+          </div>
+        </div>
+        <button class="btn btn-icon btn-sm" id="closeWpModalBtn" aria-label="关闭模板库" style="flex:none;">×</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div class="seg" id="wpCatSeg">
           <div class="seg-thumb"></div>
         </div>
-        <button class="btn btn-icon btn-sm" id="closeWpModalBtn" aria-label="关闭模板库">×</button>
       </div>
     </div>
     <div class="wp-modal-body">
@@ -1471,13 +1870,15 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <button class="btn btn-sm" id="wpModalUploadBtn">上传本地图片</button>
         <button type="button" class="bg-anim-pill is-on" id="wpModalAnimToggle" role="switch" aria-checked="true">
-          <span>动态呼吸</span>
+          <span>动态效果</span>
           <span class="switch" aria-hidden="true"></span>
         </button>
-        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);">
-          <span>遮罩 <strong class="num" id="wpModalDimVal" style="color:var(--text);">0%</strong></span>
-          <input type="range" id="wpModalDimSlider" min="0" max="88" value="0" style="width:96px;accent-color:var(--accent-solid);cursor:pointer;" />
-        </label>
+        <div class="scrubber" id="wpModalDimScrubber" style="width:144px;" role="slider" tabindex="0" aria-label="背景遮罩" aria-valuemin="0" aria-valuemax="88" aria-valuenow="0">
+          <div class="scrubber-fill"></div>
+          <div class="scrubber-thumb-wrap"><div class="scrubber-thumb"></div></div>
+          <span class="scrubber-label">遮罩</span>
+          <span class="scrubber-val">0%</span>
+        </div>
       </div>
       <button class="btn btn-primary btn-sm" id="doneWpModalBtn">完成</button>
     </div>
@@ -1494,23 +1895,36 @@ body.mode-compare .compare-view { display: grid; grid-template-columns: repeat(2
       <div class="modal-item" data-cmd="tab-components"><span>切换到：组件标本 UI Kit</span><span class="kbd">Tab</span></div>
       <div class="modal-item" data-cmd="tab-data"><span>切换到：高密度数据工作流</span><span class="kbd">Tab</span></div>
       <div class="modal-item" data-cmd="tab-editorial"><span>切换到：排版层级与画廊</span><span class="kbd">Tab</span></div>
-      <div class="modal-item" data-cmd="toggle-theme"><span>切换深浅色主题</span><span class="kbd">Theme</span></div>
+      <div class="modal-item" data-cmd="tab-landing"><span>切换到：落地页 Landing</span><span class="kbd">Tab</span></div>
+      <div class="modal-item" data-cmd="toggle-theme"><span>切换深浅色主题</span><span class="kbd">D</span></div>
       <div class="modal-item" data-cmd="replay"><span>重播模糊进场与数字滚动</span><span class="kbd">FX</span></div>
-      <div class="modal-item" data-cmd="export-brief"><span>复制 Design Brief</span><span class="kbd">Export</span></div>
-      <div class="modal-item" data-cmd="export-css"><span>复制 CSS Tokens</span><span class="kbd">CSS</span></div>
+      <div class="modal-item" data-cmd="export-ai"><span>复制 AI 交付包（含代码片段）</span><span class="kbd">AI</span></div>
+      <div class="modal-item" data-cmd="export-css"><span>复制完整 CSS Tokens</span><span class="kbd">CSS</span></div>
+      <div class="modal-item" data-cmd="export-tailwind"><span>复制 Tailwind v4 @theme</span><span class="kbd">TW</span></div>
+      <div class="modal-item" data-cmd="export-brief"><span>复制 Design Brief</span><span class="kbd">Brief</span></div>
+      <div class="modal-item" data-cmd="export-url"><span>复制当前配置链接</span><span class="kbd">URL</span></div>
     </div>
   </div>
 </div>
 
+<!-- Isolated project override block: agents edit only this block to inject project labels & data -->
+<script id="project-config">
+window.CHANGEUI_PROJECT_CONFIG = {
+  // Override any field of DEFAULT_PROJECT_CONFIG here, e.g.:
+  // projectName: "My Product Console",
+  // heroTitle: "Overview",
+  // accent: "#0f766e"
+};
+</script>
+
 <script>
-// <!-- PROJECT_CONFIG: Customize only this object for project-specific labs -->
-const PROJECT_CONFIG = {
+const DEFAULT_PROJECT_CONFIG = {
   projectName: "Acme Studio Console",
   heroTitle: "实时状态与体验总览",
-  heroSub: "切换上方「概览 / 组件 / 数据 / 排版」查看多样化界面，或调节左侧控制台实时对比搭配效果。",
+  heroSub: "切换上方「概览 / 组件 / 数据 / 排版 / 落地页」查看多样化界面，或调节左侧控制台实时对比搭配效果。",
   chartTitle: "近 14 天趋势",
   tableTitle: "最近记录",
-  navTabs: ["概览", "组件", "数据", "排版"],
+  navTabs: ["概览", "组件", "数据", "排版", "落地页"],
   kpis: [
     { label: "完成率", value: 98.4, suffix: "%", delta: "+2.1%", ok: true, spark: [82, 86, 84, 91, 93, 95, 98] },
     { label: "活跃任务", value: 1428, suffix: "", delta: "+12%", ok: true, spark: [980, 1050, 1120, 1080, 1260, 1340, 1428] },
@@ -1543,6 +1957,10 @@ const PROJECT_CONFIG = {
     [48, 52, 55, 58, 56, 62, 65, 69, 73, 71, 76, 80, 82, 85, 88, 90, 91, 93]
   ]
 };
+
+const USER_OVERRIDE = (window.CHANGEUI_PROJECT_CONFIG && typeof window.CHANGEUI_PROJECT_CONFIG === "object")
+  ? window.CHANGEUI_PROJECT_CONFIG : {};
+const PROJECT_CONFIG = Object.assign({}, DEFAULT_PROJECT_CONFIG, USER_OVERRIDE);
 
 const TINTS = {
   dark: {
@@ -1594,15 +2012,157 @@ const WP_CATS = [
   { key: "architecture", label: "建筑空间" },
   { key: "minimal", label: "光影极简" }
 ];
+const PROC_CATALOG = [
+  // Tactile surfaces (static texture + cursor raking light)
+  { id: "paper",      cat: "surface", name: "手作纹纸",   desc: "横纹纸纤维与矿物微粒",     tone: "静纹·掠光", anim: false },
+  { id: "linen",      cat: "surface", name: "细亚麻纹",   desc: "经纬交织粗细不均亚麻",     tone: "静纹·掠光", anim: false },
+  { id: "parchment",  cat: "surface", name: "羊皮古卷",   desc: "温润斑驳底纹与暗角",       tone: "静纹·掠光", anim: false },
+  { id: "canvas",     cat: "surface", name: "粗织画布",   desc: "疏织棉布交叉肌理",         tone: "静纹·掠光", anim: false },
+  // Fluid & glow
+  { id: "mesh",       cat: "light",   name: "流动极光",   desc: "多球体柔和弥散渐变",       tone: "动态",      anim: true },
+  { id: "horizon",    cat: "light",   name: "地平光",     desc: "双端径向呼吸地平晕",       tone: "动态",      anim: true },
+  { id: "caustics",   cat: "light",   name: "水面焦散",   desc: "缓慢干涉流动的光带波纹",   tone: "动态",      anim: true },
+  { id: "clouds",     cat: "light",   name: "薄雾云层",   desc: "分层云雾随光标轻柔拨开",   tone: "交互·动态", anim: true },
+  { id: "optics",     cat: "light",   name: "光学暗场",   desc: "跟随光标的同心折射光环",   tone: "交互",      anim: true },
+  // Geometry & topographic
+  { id: "dots",       cat: "geo",     name: "点阵",       desc: "遮罩渐变极简圆点矩阵",     tone: "动态",      anim: true },
+  { id: "grid",       cat: "geo",     name: "蓝图网格",   desc: "建筑制图细线坐标格",       tone: "动态",      anim: true },
+  { id: "ripple",     cat: "geo",     name: "波纹点阵",   desc: "随光标阻尼扩散的波纹点",   tone: "交互·动态", anim: true },
+  { id: "hex",        cat: "geo",     name: "六边形蜂巢", desc: "悬停微亮的精密蜂窝晶格",   tone: "交互·动态", anim: true },
+  { id: "topo",       cat: "geo",     name: "等高地形线", desc: "平滑流动的测绘等高曲线",   tone: "动态",      anim: true },
+  // ASCII & particles
+  { id: "particles",  cat: "glyph",   name: "粒子星连",   desc: "低密度漂移节点与光标连线", tone: "交互·动态", anim: true },
+  { id: "asciify",    cat: "glyph",   name: "ASCII 光迹", desc: "光标驱动字符烟迹与点击波", tone: "交互·点击", anim: true },
+  { id: "glyph-rain", cat: "glyph",   name: "字符微雨",   desc: "克制低对比的等宽字符流",   tone: "交互·动态", anim: true },
+  { id: "starfield",  cat: "glyph",   name: "景深微尘",   desc: "柔和景深散景微粒缓升",     tone: "动态",      anim: true },
+  // Retro & texture
+  { id: "grain",      cat: "retro",   name: "胶片噪点",   desc: "35mm 电影胶片颗粒质感",    tone: "动态",      anim: true },
+  { id: "dither",     cat: "retro",   name: "Bayer 抖动", desc: "8×8 有序网点随光标显影",   tone: "交互",      anim: false },
+  { id: "scanlines",  cat: "retro",   name: "CRT 扫描线", desc: "极细荧光扫描线与柔和暗角", tone: "静纹",      anim: false },
+  { id: "wire-grid",  cat: "retro",   name: "透视地平网", desc: "缓步前推的建筑透视线框",   tone: "动态",      anim: true }
+];
+const PROC_MAP = Object.fromEntries(PROC_CATALOG.map(p => [p.id, p]));
+const PROC_CATS = [
+  { key: "all", label: "全部" },
+  { key: "surface", label: "织物纸感" },
+  { key: "light", label: "光影流体" },
+  { key: "geo", label: "几何拓扑" },
+  { key: "glyph", label: "字符粒子" },
+  { key: "retro", label: "复古肌理" }
+];
+let activeWpSource = "proc";
 let activeWpCat = "all";
 let customBgDataUrl = "";
 
-const state = {
-  theme: "dark", tint: "cool", accent: "#4f8bff", font: "sans", density: "balanced",
-  material: "tonal", radius: "balanced", motionLevel: "balanced", mode: "lab", tab: "overview",
-  bgStyle: "solid", bgAnim: true, bgDim: 0, bgBlur: 0, transition: "push",
-  fx: { "fx-spotlight": true, "fx-tilt": true, "fx-slide": true, "fx-reveal": true, "fx-sheen": true, "fx-counter": true, "fx-aura": true }
+const DEFAULT_FX = { "fx-spotlight": true, "fx-tilt": true, "fx-slide": true, "fx-reveal": true, "fx-sheen": true, "fx-counter": true, "fx-aura": true };
+const FX_KEYS = Object.keys(DEFAULT_FX);
+const VALID_ENUMS = {
+  theme: ["dark", "light"],
+  tint: ["cool", "pure", "warm"],
+  font: ["sans", "serif", "geo", "mono"],
+  density: ["compact", "balanced", "airy"],
+  material: ["tonal", "bordered", "elevated", "glass", "paper"],
+  radius: ["sharp", "balanced", "soft"],
+  motionLevel: ["subtle", "balanced", "expressive"],
+  transition: ["push", "cover", "zoom", "morph", "wipe", "fade"],
+  tab: ["overview", "components", "data", "editorial", "landing"]
 };
+const VALID_BG_STYLES = ["solid", ...PROC_CATALOG.map(p => p.id), ...Object.keys(BG_WALLPAPERS)];
+
+const normalizeHex = (input) => {
+  const raw = String(input || "").trim().replace(/^#/, "").toLowerCase();
+  if (/^[0-9a-f]{6}$/.test(raw)) return `#${raw}`;
+  if (/^[0-9a-f]{3}$/.test(raw)) return `#${raw[0]}${raw[0]}${raw[1]}${raw[1]}${raw[2]}${raw[2]}`;
+  return null;
+};
+
+const DEFAULT_STATE = {
+  theme: "dark", tint: "cool",
+  accent: normalizeHex(PROJECT_CONFIG.accent) || "#4f8bff",
+  font: "sans", density: "balanced",
+  material: "tonal", radius: "balanced", motionLevel: "balanced",
+  mode: "lab", tab: "overview",
+  bgStyle: "solid", bgAnim: true, bgDim: 0, bgBlur: 0, transition: "push",
+  fx: { ...DEFAULT_FX }
+};
+
+function cloneState(src) {
+  return { ...src, fx: { ...src.fx } };
+}
+
+function loadStateFromHash() {
+  const next = cloneState(DEFAULT_STATE);
+  const raw = (location.hash || "").replace(/^#/, "");
+  if (!raw) return next;
+  const p = new URLSearchParams(raw);
+  for (const [k, allowed] of Object.entries(VALID_ENUMS)) {
+    const v = p.get(k);
+    if (v && allowed.includes(v)) next[k] = v;
+  }
+  const acc = p.get("accent");
+  if (acc) {
+    const norm = normalizeHex(acc);
+    if (norm) next.accent = norm;
+  }
+  const bg = p.get("bg");
+  if (bg && VALID_BG_STYLES.includes(bg)) next.bgStyle = bg;
+  if (p.has("anim")) next.bgAnim = p.get("anim") !== "0";
+  if (p.has("dim")) {
+    const n = Number(p.get("dim"));
+    if (Number.isFinite(n)) next.bgDim = Math.max(0, Math.min(88, Math.round(n)));
+  }
+  if (p.has("blur")) {
+    const n = Number(p.get("blur"));
+    if (Number.isFinite(n)) next.bgBlur = Math.max(0, Math.min(20, Math.round(n)));
+  }
+  if (p.has("fx")) {
+    const fxVal = p.get("fx") || "";
+    const enabled = new Set(fxVal === "none" ? [] : fxVal.split(",").map(x => `fx-${x.trim()}`));
+    FX_KEYS.forEach(k => { next.fx[k] = enabled.has(k); });
+  }
+  return next;
+}
+
+const state = loadStateFromHash();
+
+function isStateDefault() {
+  if (state.accent.toLowerCase() !== DEFAULT_STATE.accent.toLowerCase()) return false;
+  for (const k of ["theme","tint","font","density","material","radius","motionLevel","bgStyle","bgAnim","bgDim","bgBlur","transition"]) {
+    if (state[k] !== DEFAULT_STATE[k]) return false;
+  }
+  return FX_KEYS.every(k => state.fx[k] === DEFAULT_STATE.fx[k]);
+}
+
+function buildShareHash() {
+  const p = new URLSearchParams();
+  if (state.theme !== DEFAULT_STATE.theme) p.set("theme", state.theme);
+  if (state.tint !== DEFAULT_STATE.tint) p.set("tint", state.tint);
+  if (state.accent.toLowerCase() !== DEFAULT_STATE.accent.toLowerCase()) p.set("accent", state.accent.slice(1).toLowerCase());
+  if (state.font !== DEFAULT_STATE.font) p.set("font", state.font);
+  if (state.density !== DEFAULT_STATE.density) p.set("density", state.density);
+  if (state.material !== DEFAULT_STATE.material) p.set("material", state.material);
+  if (state.radius !== DEFAULT_STATE.radius) p.set("radius", state.radius);
+  if (state.motionLevel !== DEFAULT_STATE.motionLevel) p.set("motionLevel", state.motionLevel);
+  if (state.transition !== DEFAULT_STATE.transition) p.set("transition", state.transition);
+  if (state.tab !== DEFAULT_STATE.tab) p.set("tab", state.tab);
+  // Skip transient local data: / custom uploaded backgrounds
+  if (state.bgStyle !== "custom" && state.bgStyle !== DEFAULT_STATE.bgStyle) p.set("bg", state.bgStyle);
+  if (state.bgAnim !== DEFAULT_STATE.bgAnim) p.set("anim", state.bgAnim ? "1" : "0");
+  if (state.bgDim !== DEFAULT_STATE.bgDim) p.set("dim", String(state.bgDim));
+  if (state.bgBlur !== DEFAULT_STATE.bgBlur) p.set("blur", String(state.bgBlur));
+  const fxChanged = FX_KEYS.some(k => state.fx[k] !== DEFAULT_STATE.fx[k]);
+  if (fxChanged) {
+    const active = FX_KEYS.filter(k => state.fx[k]).map(k => k.slice(3));
+    p.set("fx", active.length ? active.join(",") : "none");
+  }
+  return p.toString();
+}
+
+function syncHashFromState() {
+  const h = buildShareHash();
+  const nextUrl = h ? `${location.pathname}${location.search}#${h}` : `${location.pathname}${location.search}`;
+  try { history.replaceState(null, "", nextUrl); } catch {}
+}
 
 let skeletonOn = false;
 let dataFilter = "all";
@@ -1611,13 +2171,137 @@ let selectedIds = new Set();
 let inspectedId = PROJECT_CONFIG.rows[0].id;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+let isReducedMotion = reducedMotionQuery.matches;
 
-// Color math for WCAG contrast & auto accent derivation
+// Pure-JS OKLab perceptual color math (Björn Ottosson) for uniform accent derivation
 function hexToRgb(h) { h = h.replace("#",""); if (h.length===3) h = h.split("").map(c=>c+c).join(""); const n = parseInt(h,16); return [(n>>16)&255, (n>>8)&255, n&255]; }
 function rgbToHex(r,g,b) { return "#" + [r,g,b].map(v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join(""); }
-function mix(h1, h2, t) { const a=hexToRgb(h1), b=hexToRgb(h2); return rgbToHex(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t); }
+function srgbToLinear(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+function linearToSrgb(c) { c = Math.max(0, Math.min(1, c)); return (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255; }
+function hexToOklab(hex) {
+  const [r, g, b] = hexToRgb(hex).map(srgbToLinear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  ];
+}
+function oklabToHex(L, a, b) {
+  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+  return rgbToHex(
+    linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
+  );
+}
+function mixOklab(h1, h2, t) {
+  const a = hexToOklab(h1), b = hexToOklab(h2);
+  return oklabToHex(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+}
 function lum(hex) { const [r,g,b] = hexToRgb(hex).map(v => { v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }); return 0.2126*r + 0.7152*g + 0.0722*b; }
 function contrast(a, b) { const la = lum(a), lb = lum(b); return (Math.max(la,lb)+0.05)/(Math.min(la,lb)+0.05); }
+
+// Viewport & GPU pixel budget helper (max 8192px dim, 16MP total)
+function getCanvasDpr(el) {
+  const scale = (window.visualViewport && window.visualViewport.scale) || 1;
+  const req = Math.min(window.devicePixelRatio || 1, 2) * scale;
+  const w = Math.max(el ? el.clientWidth : window.innerWidth, 1);
+  const h = Math.max(el ? el.clientHeight : window.innerHeight, 1);
+  return Math.max(0.5, Math.min(req, 8192 / Math.max(w, h), Math.sqrt(16777216 / (w * h))));
+}
+
+// Reusable inline-label precision Scrubber (drag + keyboard, auto-hiding thumb)
+const scrubberControls = new Map();
+function createScrubber(el, opts) {
+  if (!el) return null;
+  const min = opts.min ?? 0, max = opts.max ?? 100, step = opts.step ?? 1;
+  const format = opts.format || (v => String(Math.round(v)));
+  const fill = el.querySelector(".scrubber-fill");
+  const thumbWrap = el.querySelector(".scrubber-thumb-wrap");
+  const labelEl = el.querySelector(".scrubber-label");
+  const valEl = el.querySelector(".scrubber-val");
+  let value = opts.value ?? min;
+  let dragging = false;
+
+  const clampStep = v => Math.max(min, Math.min(max, Math.round((v - min) / step) * step + min));
+  const syncThumbCollision = pct => {
+    const w = el.offsetWidth;
+    if (!w || !labelEl || !valEl) return;
+    const tx = (pct / 100) * w;
+    const over = tx < (labelEl.offsetWidth + 16) || tx > (w - valEl.offsetWidth - 16);
+    el.classList.toggle("thumb-over-text", over);
+  };
+  const render = (v) => {
+    value = clampStep(v);
+    const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+    if (fill) fill.style.transform = `translateX(${pct - 100}%)`;
+    if (thumbWrap) thumbWrap.style.transform = `translateX(${pct}%)`;
+    if (valEl) valEl.textContent = format(value);
+    el.setAttribute("aria-valuenow", String(value));
+    syncThumbCollision(pct);
+  };
+  const fromClientX = cx => {
+    const r = el.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (cx - r.left) / Math.max(1, r.width)));
+    return clampStep(min + ratio * (max - min));
+  };
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    dragging = true;
+    el.classList.add("is-dragging");
+    const next = fromClientX(e.clientX);
+    render(next);
+    opts.onChange?.(next);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      dragging = false; el.classList.remove("is-dragging"); return;
+    }
+    const next = fromClientX(e.clientX);
+    if (next !== value) { render(next); opts.onChange?.(next); }
+  });
+  const endDrag = () => { dragging = false; el.classList.remove("is-dragging"); };
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+  el.addEventListener("lostpointercapture", endDrag);
+  el.addEventListener("keydown", e => {
+    let next = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") next = value + step;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = value - step;
+    else if (e.key === "Home") next = min;
+    else if (e.key === "End") next = max;
+    if (next === null) return;
+    e.preventDefault();
+    const clamped = clampStep(next);
+    render(clamped);
+    opts.onChange?.(clamped);
+  });
+  const ro = new ResizeObserver(() => {
+    const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+    syncThumbCollision(pct);
+  });
+  ro.observe(el);
+  render(value);
+  const api = { setValue: render, getValue: () => value };
+  scrubberControls.set(el.id, api);
+  return api;
+}
+
+function applyThemeTransition(fn) {
+  if (document.startViewTransition && !isReducedMotion) {
+    document.startViewTransition(() => fn());
+  } else {
+    fn();
+  }
+}
 
 function applyState() {
   const root = document.documentElement;
@@ -1629,7 +2313,8 @@ function applyState() {
   root.dataset.radius = state.radius;
   root.dataset.motionLevel = state.motionLevel;
   root.dataset.transition = state.transition || "push";
-  if ($("#transLabel")) $("#transLabel").textContent = (state.transition || "push")[0].toUpperCase() + (state.transition || "push").slice(1);
+  const transCap = (state.transition || "push")[0].toUpperCase() + (state.transition || "push").slice(1);
+  if ($("#transLabel")) $("#transLabel").textContent = transCap;
   $$("[data-transition]").forEach(b => b.classList.toggle("active", b.dataset.transition === state.transition));
 
   const t = TINTS[state.theme][state.tint];
@@ -1654,17 +2339,18 @@ function applyState() {
     s.setProperty("--info", "#1d4ed8"); s.setProperty("--info-soft", "rgb(29 78 216 / 9%)");
   }
 
-  // Derive accessible solid/text/soft accent
+  // Derive accessible solid/text/soft accent via OKLab perceptual mixing
   let solid = state.accent;
   let ink = contrast(solid, "#ffffff") >= contrast(solid, "#111111") ? "#ffffff" : "#111111";
   let textAccent = state.accent;
   let guard = 0;
-  while (contrast(textAccent, t.surface) < 4.5 && guard < 12) {
-    textAccent = state.theme === "dark" ? mix(textAccent, "#ffffff", 0.14) : mix(textAccent, "#000000", 0.16);
+  while (contrast(textAccent, t.surface) < 4.5 && guard < 14) {
+    textAccent = state.theme === "dark" ? mixOklab(textAccent, "#ffffff", 0.14) : mixOklab(textAccent, "#000000", 0.16);
     guard++;
   }
-  if (state.theme === "dark" && contrast(solid, "#ffffff") < 4.5 && contrast(solid, "#111111") < 4.5) {
-    solid = mix(solid, "#000000", 0.25); ink = "#ffffff";
+  if (contrast(solid, "#ffffff") < 4.5 && contrast(solid, "#111111") < 4.5) {
+    solid = state.theme === "dark" ? mixOklab(solid, "#000000", 0.24) : mixOklab(solid, "#000000", 0.2);
+    ink = "#ffffff";
   }
   const [ar,ag,ab] = hexToRgb(state.accent);
   s.setProperty("--accent", state.accent);
@@ -1673,28 +2359,60 @@ function applyState() {
   s.setProperty("--accent-ink", ink);
   s.setProperty("--accent-soft", `rgb(${ar} ${ag} ${ab} / ${state.theme === "dark" ? 0.14 : 0.1})`);
 
-  const cVal = contrast(solid, ink);
+  const cBtn = contrast(solid, ink);
+  const cTxt = contrast(textAccent, t.surface);
   const badge = $("#contrastBadge");
-  badge.textContent = `${cVal >= 4.5 ? "AA" : "LOW"} ${cVal.toFixed(1)}:1`;
-  badge.className = `badge ${cVal >= 4.5 ? "ok" : "warn"}`;
+  badge.textContent = `${cBtn >= 4.5 ? "AA" : "LOW"} ${cBtn.toFixed(1)}:1`;
+  badge.className = `badge ${cBtn >= 4.5 ? "ok" : "warn"}`;
+  badge.title = `主按钮对比度 ${cBtn.toFixed(2)}:1 · 强调文字对比度 ${cTxt.toFixed(2)}:1`;
+  if ($("#accentContrastSub")) $("#accentContrastSub").textContent = `文字 ${cTxt.toFixed(1)}:1`;
 
-  $("#accentPicker").value = state.accent;
-  $("#accentHex").textContent = state.accent.toUpperCase();
+  if ($("#accentPicker")) $("#accentPicker").value = state.accent;
+  const hexIn = $("#accentHexInput");
+  if (hexIn && document.activeElement !== hexIn) {
+    hexIn.value = state.accent.toUpperCase();
+    hexIn.classList.remove("is-bad");
+  }
   $("#motionLabel").textContent = state.motionLevel[0].toUpperCase() + state.motionLevel.slice(1);
+  const enabledFxCount = FX_KEYS.filter(k => state.fx[k]).length;
+  if ($("#advCountBadge")) $("#advCountBadge").textContent = `${enabledFxCount}/${FX_KEYS.length} · ${transCap}`;
   const fontLabels = { sans: "Clean Sans", serif: "Serif + Sans", geo: "Geometric", mono: "Mono Heading" };
   if ($("#fontSpecBadge")) $("#fontSpecBadge").textContent = fontLabels[state.font] || state.font;
+  if ($("#resetBtn")) $("#resetBtn").disabled = isStateDefault();
+
+  // Sync Landing live readout cards
+  if ($("#lpMockContrast")) $("#lpMockContrast").textContent = `${cBtn >= 4.5 ? "AA" : "LOW"} ${cBtn.toFixed(1)}`;
+  if ($("#lpMockMat")) $("#lpMockMat").textContent = state.material[0].toUpperCase() + state.material.slice(1);
+  const radMap = { sharp: [3, 5], balanced: [7, 13], soft: [12, 20] };
+  const [rIn, rOut] = radMap[state.radius] || [7, 13];
+  if ($("#lpMockRad")) $("#lpMockRad").textContent = `${rIn}px`;
+  if ($("#lpRadInner")) $("#lpRadInner").textContent = `${rIn}px`;
+  if ($("#lpRadOuter")) $("#lpRadOuter").textContent = `${rOut}px`;
 
   document.body.classList.toggle("mode-compare", state.mode === "compare");
-  Object.entries(state.fx).forEach(([k, v]) => document.body.classList.toggle(k, v));
+  Object.entries(state.fx).forEach(([k, v]) => {
+    document.body.classList.toggle(k, v);
+    const btn = $(`[data-fx="${k}"]`);
+    if (btn) btn.setAttribute("aria-checked", v ? "true" : "false");
+  });
 
-  // Background Studio sync (with legacy id alias)
+  // Background Studio sync (with legacy id alias + conditional disclosure)
   if (state.bgStyle === "img-glass") state.bgStyle = "img-obsidian";
   const isImageBg = state.bgStyle.startsWith("img-") || (state.bgStyle === "custom" && !!customBgDataUrl);
+  const isSolidBg = state.bgStyle === "solid";
+  const procItem = PROC_MAP[state.bgStyle];
   document.body.dataset.bg = isImageBg ? "image" : state.bgStyle;
   document.body.classList.toggle("bg-has-image", isImageBg);
-  document.body.classList.toggle("bg-anim", !!state.bgAnim);
+  document.body.classList.toggle("bg-anim", !!state.bgAnim && !isReducedMotion);
   s.setProperty("--bg-dim", (state.bgDim / 100).toFixed(2));
   s.setProperty("--bg-blur", `${state.bgBlur}px`);
+
+  // Conditional controls: hide anim for solid & purely static surfaces; hide sliders for solid
+  const animEl = $("#bgAnimToggle");
+  if (animEl) animEl.hidden = isSolidBg || (procItem && !procItem.anim);
+  const slidersEl = $("#bgSliders");
+  if (slidersEl) slidersEl.hidden = isSolidBg;
+
   const bgLayer = $("#bgImageLayer");
   if (bgLayer) {
     const imgUrl = state.bgStyle === "custom" ? customBgDataUrl : (BG_WALLPAPERS[state.bgStyle] || "");
@@ -1706,12 +2424,9 @@ function applyState() {
     el.classList.toggle("is-on", !!state.bgAnim);
     el.setAttribute("aria-checked", state.bgAnim ? "true" : "false");
   });
-  if ($("#bgDimSlider")) $("#bgDimSlider").value = state.bgDim;
-  if ($("#bgDimVal")) $("#bgDimVal").textContent = `${state.bgDim}%`;
-  if ($("#wpModalDimSlider")) $("#wpModalDimSlider").value = state.bgDim;
-  if ($("#wpModalDimVal")) $("#wpModalDimVal").textContent = `${state.bgDim}%`;
-  if ($("#bgBlurSlider")) $("#bgBlurSlider").value = state.bgBlur;
-  if ($("#bgBlurVal")) $("#bgBlurVal").textContent = `${state.bgBlur}px`;
+  scrubberControls.get("bgDimScrubber")?.setValue(state.bgDim);
+  scrubberControls.get("wpModalDimScrubber")?.setValue(state.bgDim);
+  scrubberControls.get("bgBlurScrubber")?.setValue(state.bgBlur);
   if ($("#bgClearCustomBtn")) $("#bgClearCustomBtn").style.display = customBgDataUrl ? "inline-flex" : "none";
   if ($("#compareToggleBtn")) {
     const isCmp = state.mode === "compare";
@@ -1725,22 +2440,29 @@ function applyState() {
       wpThumb.style.backgroundImage = `url("${customBgDataUrl}")`;
       wpThumb.innerHTML = "";
       $("#wpTriggerTitle").textContent = "自定义本地壁纸";
-      $("#wpTriggerSub").textContent = "点击切换其他高清模板";
+      $("#wpTriggerSub").textContent = "点击切换其他模板";
     } else if (activeWp) {
       wpThumb.style.backgroundImage = `url("${activeWp.file}")`;
       wpThumb.innerHTML = "";
       $("#wpTriggerTitle").textContent = activeWp.name;
       $("#wpTriggerSub").textContent = `${activeWp.desc} · ${activeWp.tone}`;
+    } else if (procItem) {
+      wpThumb.style.backgroundImage = "none";
+      wpThumb.innerHTML = procPreviewSvg(procItem.id);
+      $("#wpTriggerTitle").textContent = procItem.name;
+      $("#wpTriggerSub").textContent = `${procItem.desc} · ${procItem.tone}`;
     } else {
       wpThumb.style.backgroundImage = "none";
       wpThumb.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-6 6-3-3-4 4"/></svg>`;
-      $("#wpTriggerTitle").textContent = "高清壁纸模板库";
-      $("#wpTriggerSub").textContent = `${WALLPAPER_CATALOG.length} 款 HD · 点击挑选`;
+      $("#wpTriggerTitle").textContent = "背景模板库";
+      $("#wpTriggerSub").textContent = `${PROC_CATALOG.length} 纹理 · ${WALLPAPER_CATALOG.length} 壁纸 · 点击挑选`;
     }
   }
   $$("[data-bg-opt]").forEach(b => b.classList.toggle("active", b.dataset.bgOpt === state.bgStyle));
   $$("#wpGrid .wp-card").forEach(c => c.classList.toggle("active", c.dataset.wpId === state.bgStyle));
+
   syncParticlesLoop();
+  syncStudioBackground();
 
   ["theme","tint","font","density","material","radius","motionLevel","mode"].forEach(prop => {
     const attr = prop === "motionLevel" ? "data-motion-level" : `data-${prop}`;
@@ -1749,10 +2471,12 @@ function applyState() {
   $$(".swatch").forEach(sw => sw.classList.toggle("active", sw.dataset.hex.toLowerCase() === state.accent.toLowerCase()));
   $$("#navSeg button").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
   $$(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${state.tab}`));
+  syncHashFromState();
   requestAnimationFrame(() => {
     positionThumb($("#navSeg"));
     positionThumb($("#chartSeg"));
     positionThumb($("#dataFilterSeg"));
+    updateRailScrollFade();
   });
 }
 
@@ -1813,6 +2537,7 @@ function hydrateContent() {
   PROJECT_CONFIG.navTabs.forEach((lbl, i) => { if (navBtns[i]) navBtns[i].textContent = lbl; });
 
   $("#overviewMedia").innerHTML = svgArtwork("grid");
+  if ($("#landingMockMedia")) $("#landingMockMedia").innerHTML = svgArtwork("contour");
   renderSwatches();
   renderKpis();
   renderChart(1);
@@ -2133,39 +2858,53 @@ function triggerCounters() {
   });
 }
 
+// Cache element rects on pointerenter to avoid layout thrashing on pointermove
 function bindTilt() {
   $$(".tilt-card").forEach(el => {
     if (el.dataset.tiltBound) return;
     el.dataset.tiltBound = "1";
+    let rect = null;
+    el.addEventListener("pointerenter", () => { rect = el.getBoundingClientRect(); });
     el.addEventListener("pointermove", e => {
-      if (!state.fx["fx-tilt"]) return;
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      if (!state.fx["fx-tilt"] || isReducedMotion) return;
+      if (!rect) rect = el.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / Math.max(1, rect.width);
+      const py = (e.clientY - rect.top) / Math.max(1, rect.height);
       const k = state.motionLevel === "expressive" ? 8.5 : state.motionLevel === "subtle" ? 3.5 : 5.5;
       el.style.transform = `perspective(900px) rotateX(${((0.5 - py) * k).toFixed(2)}deg) rotateY(${((px - 0.5) * k).toFixed(2)}deg) translateZ(0)`;
     });
-    el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    el.addEventListener("pointerleave", () => { rect = null; el.style.transform = ""; });
   });
 }
 
+const TACTILE_BGS = new Set(["paper", "linen", "parchment", "canvas"]);
+let spotCard = null, spotRect = null;
 document.addEventListener("pointermove", e => {
-  if (!state.fx["fx-spotlight"]) return;
+  if (TACTILE_BGS.has(state.bgStyle)) {
+    const pl = $("#bgPaperLight");
+    if (pl) { pl.style.setProperty("--px", `${e.clientX}px`); pl.style.setProperty("--py", `${e.clientY}px`); }
+  }
+  if (!state.fx["fx-spotlight"] || isReducedMotion) return;
   const card = e.target.closest(".card");
-  if (!card) return;
-  const r = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  card.style.setProperty("--my", `${e.clientY - r.top}px`);
+  if (!card) { spotCard = null; spotRect = null; return; }
+  if (card !== spotCard || !spotRect) { spotCard = card; spotRect = card.getBoundingClientRect(); }
+  card.style.setProperty("--mx", `${e.clientX - spotRect.left}px`);
+  card.style.setProperty("--my", `${e.clientY - spotRect.top}px`);
 }, { passive: true });
+window.addEventListener("scroll", () => { spotRect = null; }, { passive: true, capture: true });
+window.addEventListener("resize", () => { spotRect = null; }, { passive: true });
 
 $$(".btn-magnetic").forEach(el => {
+  let rect = null;
+  el.addEventListener("pointerenter", () => { rect = el.getBoundingClientRect(); });
   el.addEventListener("pointermove", e => {
-    if (!state.fx["fx-sheen"]) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left - r.width / 2) * 0.14;
-    const y = (e.clientY - r.top - r.height / 2) * 0.2;
+    if (!state.fx["fx-sheen"] || isReducedMotion) return;
+    if (!rect) rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width / 2) * 0.14;
+    const y = (e.clientY - rect.top - rect.height / 2) * 0.2;
     el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
   });
-  el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+  el.addEventListener("pointerleave", () => { rect = null; el.style.transform = ""; });
 });
 
 window.addEventListener("scroll", () => {
@@ -2182,9 +2921,19 @@ function toast(msg, tone = "ok") {
   setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 260); }, 2400);
 }
 
-// Standalone Export helpers (independent, no coupling to other skills)
+// Multi-format Standalone Export Pack (Design Brief + Complete CSS + Tailwind v4 + Diff-only FX Snippets)
+const FX_RECIPES = {
+  "fx-spotlight": `/* Spotlight border + glow */\n.card { position: relative; overflow: hidden; isolation: isolate; }\n.card::before, .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 280ms var(--ease-expo); }\n.card::before { background: radial-gradient(340px circle at var(--mx,50%) var(--my,50%), color-mix(in srgb, var(--accent) 13%, transparent), transparent 65%); }\n.card::after { padding: 1px; background: radial-gradient(220px circle at var(--mx,50%) var(--my,50%), color-mix(in srgb, var(--accent) 56%, transparent), transparent 72%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }\n.card:hover::before, .card:hover::after { opacity: 1; }`,
+  "fx-tilt": `// Micro-3D tilt (cache rect on pointerenter)\nel.addEventListener("pointerenter", () => rect = el.getBoundingClientRect());\nel.addEventListener("pointermove", e => {\n  const px = (e.clientX - rect.left) / rect.width, py = (e.clientY - rect.top) / rect.height;\n  el.style.transform = \`perspective(900px) rotateX(\${(0.5-py)*5.5}deg) rotateY(\${(px-0.5)*5.5}deg)\`;\n});\nel.addEventListener("pointerleave", () => { rect = null; el.style.transform = ""; });`,
+  "fx-slide": `/* Sliding segmented pill thumb */\n.seg-thumb { transition: transform calc(340ms * var(--motion-scale)) var(--ease-spring), width calc(340ms * var(--motion-scale)) var(--ease-spring); will-change: transform, width; }`,
+  "fx-reveal": `/* Blur-lift staggered reveal */\n.reveal { opacity: 0; transform: translate3d(0,16px,0) scale(0.988); filter: blur(5px); }\n.reveal.is-in { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); transition: opacity calc(480ms * var(--motion-scale)) var(--ease-expo), transform calc(540ms * var(--motion-scale)) var(--ease-expo), filter calc(480ms * var(--motion-scale)) var(--ease-expo); transition-delay: calc(var(--i,0) * 45ms); }`,
+  "fx-sheen": `/* Diagonal button sheen sweep */\n.btn-sheen { position: relative; overflow: hidden; }\n.btn-sheen::after { content: ""; position: absolute; inset: -20% -70%; background: linear-gradient(110deg, transparent 36%, rgb(255 255 255 / 28%) 50%, transparent 64%); transform: translateX(-65%) skewX(-18deg); opacity: 0; pointer-events: none; }\n.btn-sheen:hover::after { opacity: 1; transform: translateX(68%) skewX(-18deg); transition: transform calc(680ms * var(--motion-scale)) var(--ease-expo); }`,
+  "fx-counter": `// Kinetic KPI counter roll-up (ease-out cubic)\nfunction rollUp(el, target, suffix = "", dur = 680) {\n  const t0 = performance.now(), fl = !Number.isInteger(target);\n  const step = now => { const p = Math.min(1, (now - t0) / dur); const v = target * (1 - (1 - p) ** 3); el.textContent = (fl ? v.toFixed(1) : Math.round(v).toLocaleString()) + suffix; if (p < 1) requestAnimationFrame(step); };\n  requestAnimationFrame(step);\n}`,
+  "fx-aura": `/* Subtle single-hue ambient aura */\n.aura-blob { width: 520px; height: 520px; border-radius: 50%; filter: blur(96px); opacity: 0.12; background: var(--accent); animation: drift 18s ease-in-out infinite alternate; }`
+};
+
 function buildBrief() {
-  const enabledFx = Object.entries(state.fx).filter(([,v])=>v).map(([k])=>k.replace("fx-","")).join(", ");
+  const enabledFx = FX_KEYS.filter(k => state.fx[k]).map(k => k.replace("fx-","")).join(", ");
   const bgDesc = `${state.bgStyle}${state.bgAnim ? " (animated)" : " (static)"} · dim ${state.bgDim}% · blur ${state.bgBlur}px`;
   return [
     `### Selected Design Brief`,
@@ -2193,18 +2942,106 @@ function buildBrief() {
     `- **Accent**: ${state.accent.toUpperCase()}`,
     `- **Typography**: ${state.font} (tabular-nums enabled)`,
     `- **Density**: ${state.density}`,
-    `- **Material**: ${state.material} · **Radius**: ${state.radius}`,
+    `- **Material**: ${state.material} · **Radius**: ${state.radius} (concentric)`,
     `- **Motion Level**: ${state.motionLevel} · **Page Transition**: ${state.transition}`,
     `- **Enabled Effects**: ${enabledFx || "none"}`,
     ``,
     `请按以上选定方案应用到当前项目的界面与样式。`
   ].join("\n");
 }
+
 function buildCss() {
   const cs = getComputedStyle(document.documentElement);
-  const keys = ["--canvas","--sidebar","--surface","--surface-2","--surface-hover","--text","--muted","--line","--control-line","--accent","--accent-solid","--accent-text","--accent-ink","--accent-soft","--ok","--danger","--warn","--info","--radius-sm","--radius-md","--radius-lg"];
-  return `:root {\n  color-scheme: ${state.theme};\n` + keys.map(k => `  ${k}: ${cs.getPropertyValue(k).trim()};`).join("\n") + `\n}`;
+  const g = k => cs.getPropertyValue(k).trim();
+  const colorKeys = ["--canvas","--sidebar","--surface","--surface-2","--surface-hover","--text","--muted","--line","--control-line","--topbar-bg","--code-bg","--accent","--accent-solid","--accent-text","--accent-ink","--accent-soft","--ok","--ok-soft","--danger","--danger-soft","--warn","--warn-soft","--info","--info-soft"];
+  const layoutKeys = ["--font-body","--font-heading","--body-size","--h1-size","--kpi-size","--pad-card","--gap-grid","--control-h","--radius","--frame-gap","--radius-sm","--radius-md","--radius-lg","--radius-panel"];
+  const matKeys = ["--card-bg","--card-border","--card-shadow","--card-backdrop"];
+  const motionKeys = ["--ease-expo","--ease-spring","--ease-smooth","--motion-scale"];
+  return [
+    `:root {`,
+    `  color-scheme: ${state.theme};`,
+    `  /* Palette & Derived Accents (OKLab) */`,
+    ...colorKeys.map(k => `  ${k}: ${g(k)};`),
+    `  /* Typography, Density & Concentric Radii */`,
+    ...layoutKeys.map(k => `  ${k}: ${g(k)};`),
+    `  /* Material (${state.material}) */`,
+    ...matKeys.map(k => `  ${k}: ${g(k)};`),
+    `  /* Motion (${state.motionLevel}) */`,
+    ...motionKeys.map(k => `  ${k}: ${g(k)};`),
+    `}`,
+    ``,
+    `@media (prefers-contrast: more) {`,
+    `  :root { --line: ${state.theme === "dark" ? "rgb(255 255 255 / 22%)" : "rgb(15 23 42 / 22%)"}; --control-line: ${state.theme === "dark" ? "rgb(255 255 255 / 38%)" : "rgb(15 23 42 / 38%)"}; }`,
+    `}`,
+    `@media (prefers-reduced-transparency: reduce) {`,
+    `  :root { --card-bg: var(--surface); --card-backdrop: none; }`,
+    `}`,
+    `@media (prefers-reduced-motion: reduce) {`,
+    `  *, *::before, *::after { animation: none !important; transition: none !important; }`,
+    `}`
+  ].join("\n");
 }
+
+function buildTailwindV4() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = k => cs.getPropertyValue(k).trim();
+  return [
+    `@import "tailwindcss";`,
+    ``,
+    `@theme inline {`,
+    `  --color-canvas: var(--canvas);`,
+    `  --color-surface: var(--surface);`,
+    `  --color-surface-muted: var(--surface-2);`,
+    `  --color-foreground: var(--text);`,
+    `  --color-muted-foreground: var(--muted);`,
+    `  --color-border: var(--line);`,
+    `  --color-border-strong: var(--control-line);`,
+    `  --color-accent: var(--accent);`,
+    `  --color-accent-solid: var(--accent-solid);`,
+    `  --color-accent-text: var(--accent-text);`,
+    `  --color-accent-foreground: var(--accent-ink);`,
+    `  --color-accent-soft: var(--accent-soft);`,
+    `  --color-success: var(--ok);`,
+    `  --color-danger: var(--danger);`,
+    `  --color-warning: var(--warn);`,
+    `  --color-info: var(--info);`,
+    `  --font-sans: var(--font-body);`,
+    `  --font-heading: var(--font-heading);`,
+    `  --radius-control: var(--radius-md);`,
+    `  --radius-card: var(--radius-lg);`,
+    `  --radius-panel: var(--radius-panel);`,
+    `  --spacing-card: var(--pad-card);`,
+    `  --spacing-grid: var(--gap-grid);`,
+    `}`,
+    ``,
+    buildCss()
+  ].join("\n");
+}
+
+function buildAiPack() {
+  const enabled = FX_KEYS.filter(k => state.fx[k]);
+  const fxBlock = enabled.length
+    ? [`## Enabled Motion Recipes (Diff-only)`, ``, "```css", ...enabled.map(k => FX_RECIPES[k]).filter(Boolean), "```", ``]
+    : [`## Motion`, `All decorative motion effects are disabled.`, ``];
+  return [
+    buildBrief(),
+    ``,
+    `## Complete CSS Tokens`,
+    ``,
+    "```css",
+    buildCss(),
+    "```",
+    ``,
+    ...fxBlock,
+    `> Share URL hash: \`#${buildShareHash() || "default"}\``
+  ].join("\n");
+}
+
+function buildShareUrl() {
+  const h = buildShareHash();
+  return h ? `${location.href.split("#")[0]}#${h}` : location.href.split("#")[0];
+}
+
 async function copyText(text, label) {
   try { await navigator.clipboard.writeText(text); } catch {
     const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
@@ -2212,7 +3049,7 @@ async function copyText(text, label) {
   toast(`已复制 ${label}`);
 }
 
-const TAB_ORDER = ["overview", "components", "data", "editorial"];
+const TAB_ORDER = ["overview", "components", "data", "editorial", "landing"];
 let tabTransTimer = 0;
 
 function switchTab(tab, forcePreview = false) {
@@ -2227,7 +3064,7 @@ function switchTab(tab, forcePreview = false) {
 
   const outEl = $(`#panel-${prevTab}`);
   const inEl = $(`#panel-${tab}`);
-  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = isReducedMotion;
 
   // Reset any in-flight transition classes
   if (tabTransTimer) { clearTimeout(tabTransTimer); tabTransTimer = 0; }
@@ -2237,13 +3074,13 @@ function switchTab(tab, forcePreview = false) {
   document.body.classList.toggle("mode-compare", false);
   $$("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === "lab"));
   $$("#navSeg button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  syncHashFromState();
   requestAnimationFrame(() => { positionThumb($("#navSeg")); positionThumb($("#chartSeg")); positionThumb($("#dataFilterSeg")); });
 
   if (!reduceMotion && outEl && inEl && outEl !== inEl) {
     outEl.classList.remove("active");
     outEl.classList.add("is-leaving", dirClass);
     inEl.classList.add("active", "is-entering", dirClass);
-    // Keep inner elements immediately visible during slide transition so the whole page glides like PPT
     $$(".reveal", inEl).forEach(el => el.classList.add("is-in"));
     if (tab === "overview") triggerCounters();
     const scale = state.motionLevel === "expressive" ? 1.45 : state.motionLevel === "subtle" ? 0.65 : 1;
@@ -2271,16 +3108,127 @@ $$("[data-transition]").forEach(b => b.addEventListener("click", () => {
 // Events
 ["theme","tint","font","density","material","radius","motionLevel","mode"].forEach(prop => {
   const attr = prop === "motionLevel" ? "data-motion-level" : `data-${prop}`;
-  $$(`[${attr}]`).forEach(b => b.addEventListener("click", () => { state[prop] = b.getAttribute(attr); applyState(); }));
+  $$(`[${attr}]`).forEach(b => b.addEventListener("click", () => {
+    const val = b.getAttribute(attr);
+    if (prop === "theme" && val !== state.theme) {
+      applyThemeTransition(() => { state.theme = val; applyState(); });
+    } else {
+      state[prop] = val; applyState();
+    }
+  }));
 });
+
+// Accent color picker + editable Hex input + native EyeDropper
 $("#accentPicker").addEventListener("input", e => { state.accent = e.target.value; applyState(); });
-$$("[data-fx]").forEach(cb => cb.addEventListener("change", () => { state.fx[cb.dataset.fx] = cb.checked; applyState(); }));
+const accentHexIn = $("#accentHexInput");
+if (accentHexIn) {
+  accentHexIn.addEventListener("input", e => {
+    const norm = normalizeHex(e.target.value);
+    accentHexIn.classList.toggle("is-bad", !norm);
+    if (norm) { state.accent = norm; applyState(); }
+  });
+  accentHexIn.addEventListener("blur", () => {
+    accentHexIn.value = state.accent.toUpperCase();
+    accentHexIn.classList.remove("is-bad");
+  });
+  accentHexIn.addEventListener("keydown", e => { if (e.key === "Enter") e.currentTarget.blur(); });
+}
+const eyeBtn = $("#eyeDropperBtn");
+if (eyeBtn && "EyeDropper" in window) {
+  eyeBtn.hidden = false;
+  eyeBtn.addEventListener("click", async () => {
+    try {
+      const res = await new window.EyeDropper().open();
+      const norm = normalizeHex(res && res.sRGBHex);
+      if (norm) { state.accent = norm; applyState(); toast(`已从屏幕吸取 ${norm.toUpperCase()}`); }
+    } catch {}
+  });
+}
+
+// Advanced Motion disclosure toggle
+const advBtn = $("#advToggleBtn");
+const advBody = $("#advMotionBody");
+if (advBtn && advBody) {
+  advBtn.addEventListener("click", () => {
+    const open = advBtn.getAttribute("aria-expanded") !== "true";
+    advBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    advBody.hidden = !open;
+  });
+}
+
+// Reset to defaults
+$("#resetBtn")?.addEventListener("click", () => {
+  Object.assign(state, cloneState(DEFAULT_STATE));
+  applyState();
+  replayFX();
+  toast("已恢复全部默认参数");
+});
+
+// Rail scroll-fade mask updater
+const railScroll = $("#railScroll");
+function updateRailScrollFade() {
+  if (!railScroll) return;
+  const top = railScroll.scrollTop > 4 ? 1 : 0;
+  const bot = (railScroll.scrollHeight - railScroll.clientHeight - railScroll.scrollTop) > 4 ? 1 : 0;
+  railScroll.style.setProperty("--fade-top", top);
+  railScroll.style.setProperty("--fade-bottom", bot);
+}
+if (railScroll) {
+  railScroll.addEventListener("scroll", updateRailScrollFade, { passive: true });
+  new ResizeObserver(updateRailScrollFade).observe(railScroll);
+}
+
+$$("[data-fx]").forEach(btn => btn.addEventListener("click", () => {
+  const key = btn.dataset.fx;
+  state.fx[key] = !state.fx[key];
+  applyState();
+}));
 $("#replayBtn").addEventListener("click", replayFX);
 $("#toastBtn").addEventListener("click", () => toast("操作已完成，页面零抖动"));
 $("#compToastBtn").addEventListener("click", () => toast("组件通知预览：弹性入场与层级正确"));
-$("#exportBriefBtn").addEventListener("click", () => copyText(buildBrief(), "Design Brief"));
-$("#exportCssBtn").addEventListener("click", () => copyText(buildCss(), "CSS Tokens"));
 $("#copyCodeBtn").addEventListener("click", () => copyText($("#sampleCodeBlock").textContent, "示例配置代码"));
+
+// Export Pack & Popover Menu
+const exportMenuBtn = $("#exportMenuBtn");
+const exportPopover = $("#exportPopover");
+const closeExportMenu = () => {
+  exportPopover?.classList.remove("open");
+  exportMenuBtn?.setAttribute("aria-expanded", "false");
+};
+const runExport = (kind) => {
+  if (kind === "ai") copyText(buildAiPack(), "AI 交付包（含代码片段）");
+  if (kind === "css") copyText(buildCss(), "完整 CSS Tokens");
+  if (kind === "tailwind") copyText(buildTailwindV4(), "Tailwind v4 @theme");
+  if (kind === "brief") copyText(buildBrief(), "Design Brief");
+  if (kind === "url") copyText(buildShareUrl(), "当前配置链接");
+  closeExportMenu();
+};
+$("#exportAiBtn")?.addEventListener("click", () => runExport("ai"));
+exportMenuBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const next = !exportPopover.classList.contains("open");
+  exportPopover.classList.toggle("open", next);
+  exportMenuBtn.setAttribute("aria-expanded", next ? "true" : "false");
+});
+$$("[data-export]").forEach(item => item.addEventListener("click", () => runExport(item.dataset.export)));
+document.addEventListener("pointerdown", e => {
+  if (exportPopover?.classList.contains("open") && !exportPopover.contains(e.target) && !exportMenuBtn.contains(e.target)) {
+    closeExportMenu();
+  }
+});
+
+// Landing CTA bindings
+$("#lpPrimaryCta")?.addEventListener("click", () => runExport("ai"));
+$("#lpSecondaryCta")?.addEventListener("click", () => openWpModal());
+$("#lpCopyUrlBtn")?.addEventListener("click", () => runExport("url"));
+$("#lpCopyCssBtn")?.addEventListener("click", () => runExport("css"));
+
+// Initialize custom Scrubber controls
+createScrubber($("#bgDimScrubber"), { min: 0, max: 88, step: 1, value: state.bgDim, format: v => `${v}%`, onChange: v => { state.bgDim = v; applyState(); } });
+createScrubber($("#bgBlurScrubber"), { min: 0, max: 20, step: 1, value: state.bgBlur, format: v => `${v}px`, onChange: v => { state.bgBlur = v; applyState(); } });
+createScrubber($("#wpModalDimScrubber"), { min: 0, max: 88, step: 1, value: state.bgDim, format: v => `${v}%`, onChange: v => { state.bgDim = v; applyState(); } });
+createScrubber($("#ovThresholdScrubber"), { min: 0, max: 100, step: 1, value: 68, format: v => `${v}%` });
+createScrubber($("#compOpacityScrubber"), { min: 20, max: 100, step: 1, value: 72, format: v => `${v}%` });
 
 $("#skelToggleBtn").addEventListener("click", () => {
   skeletonOn = !skeletonOn;
@@ -2295,13 +3243,44 @@ $("#saveSnapBtn").addEventListener("click", () => {
   localStorage.setItem(SNAP_KEY, JSON.stringify(list)); renderSnaps(); toast("已保存对比快照");
 });
 
-// Background Studio bindings & Wallpaper Template Library Modal
-function selectWallpaper(id) {
+// Unified Background Studio Modal (22 Procedural Textures + 11 HD Wallpapers)
+function procPreviewSvg(id) {
+  const bg = `var(--canvas)`, fg = `var(--accent)`, mut = `var(--muted)`, ln = `var(--control-line)`;
+  const map = {
+    paper: `<rect width="160" height="90" fill="${bg}"/><path d="M0 15h160M0 30h160M0 45h160M0 60h160M0 75h160" stroke="${ln}" stroke-width="0.9"/><path d="M22 24l12 3M95 52l9-5M128 18l8 6M48 70l14-2" stroke="${mut}" stroke-opacity="0.45" stroke-width="1"/>`,
+    linen: `<rect width="160" height="90" fill="${bg}"/><path d="M0 10h160M0 20h160M0 30h160M0 40h160M0 50h160M0 60h160M0 70h160M0 80h160" stroke="${mut}" stroke-opacity="0.22"/><path d="M10 0v90M20 0v90M30 0v90M40 0v90M50 0v90M60 0v90M70 0v90M80 0v90M90 0v90M100 0v90M110 0v90M120 0v90M130 0v90M140 0v90M150 0v90" stroke="${mut}" stroke-opacity="0.18"/>`,
+    parchment: `<rect width="160" height="90" fill="${bg}"/><ellipse cx="52" cy="40" rx="48" ry="26" fill="${mut}" opacity="0.12"/><ellipse cx="118" cy="62" rx="42" ry="28" fill="${mut}" opacity="0.1"/><rect x="2" y="2" width="156" height="86" fill="none" stroke="${mut}" stroke-opacity="0.28" stroke-width="4"/>`,
+    canvas: `<rect width="160" height="90" fill="${bg}"/><g stroke="${mut}" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="4 4"><path d="M0 12h160M0 28h160M0 44h160M0 60h160M0 76h160"/><path d="M16 0v90M36 0v90M56 0v90M76 0v90M96 0v90M116 0v90M136 0v90"/></g>`,
+    mesh: `<rect width="160" height="90" fill="${bg}"/><circle cx="38" cy="24" r="46" fill="${fg}" opacity="0.32"/><circle cx="128" cy="70" r="42" fill="#14b8a6" opacity="0.26"/><circle cx="90" cy="20" r="30" fill="#7c3aed" opacity="0.22"/>`,
+    horizon: `<rect width="160" height="90" fill="${bg}"/><ellipse cx="80" cy="96" rx="88" ry="38" fill="${fg}" opacity="0.48"/><ellipse cx="50" cy="-6" rx="56" ry="22" fill="${fg}" opacity="0.22"/>`,
+    caustics: `<rect width="160" height="90" fill="${bg}"/><path d="M-10 30 Q40 5 80 35 T170 25" fill="none" stroke="${fg}" stroke-opacity="0.5" stroke-width="2.2"/><path d="M-10 56 Q45 80 90 48 T170 60" fill="none" stroke="${fg}" stroke-opacity="0.36" stroke-width="1.8"/><path d="M-10 72 Q55 32 105 70 T170 42" fill="none" stroke="${fg}" stroke-opacity="0.28" stroke-width="1.4"/>`,
+    clouds: `<rect width="160" height="90" fill="${bg}"/><ellipse cx="44" cy="48" rx="44" ry="18" fill="${mut}" opacity="0.22"/><ellipse cx="110" cy="36" rx="48" ry="20" fill="${fg}" opacity="0.18"/><ellipse cx="92" cy="64" rx="54" ry="18" fill="${mut}" opacity="0.2"/>`,
+    optics: `<rect width="160" height="90" fill="${bg}"/><circle cx="80" cy="45" r="12" fill="none" stroke="${fg}" stroke-opacity="0.65"/><circle cx="80" cy="45" r="24" fill="none" stroke="${fg}" stroke-opacity="0.42"/><circle cx="80" cy="45" r="36" fill="none" stroke="${fg}" stroke-opacity="0.25"/><circle cx="80" cy="45" r="4" fill="${fg}"/>`,
+    dots: `<rect width="160" height="90" fill="${bg}"/><g fill="${mut}" opacity="0.55">${[20,40,60,80,100,120,140].map(x=>[18,36,54,72].map(y=>`<circle cx="${x}" cy="${y}" r="1.7"/>`).join("")).join("")}</g>`,
+    grid: `<rect width="160" height="90" fill="${bg}"/><path d="M20 0v90M40 0v90M60 0v90M80 0v90M100 0v90M120 0v90M140 0v90M0 22h160M0 44h160M0 66h160" stroke="${fg}" stroke-opacity="0.28" stroke-width="0.8"/>`,
+    ripple: `<rect width="160" height="90" fill="${bg}"/><g fill="${fg}">${[20,38,56,74,92,110,128,146].map(x=>[16,34,52,70].map(y=>{const d=Math.hypot(x-80,y-44);const r=d<36?2.8:d<58?2.0:1.2;return `<circle cx="${x}" cy="${y}" r="${r}" opacity="${(d<36?0.85:d<58?0.45:0.22)}"/>`;}).join("")).join("")}</g>`,
+    hex: `<rect width="160" height="90" fill="${bg}"/><g fill="none" stroke="${fg}" stroke-opacity="0.45" stroke-width="1"><polygon points="40,18 54,10 68,18 68,34 54,42 40,34"/><polygon points="68,18 82,10 96,18 96,34 82,42 68,34" fill="${fg}" fill-opacity="0.16"/><polygon points="96,18 110,10 124,18 124,34 110,42 96,34"/><polygon points="54,42 68,34 82,42 82,58 68,66 54,58"/><polygon points="82,42 96,34 110,42 110,58 96,66 82,58"/></g>`,
+    topo: `<rect width="160" height="90" fill="${bg}"/><g fill="none" stroke="${fg}" stroke-width="1.2"><ellipse cx="78" cy="48" rx="18" ry="11" stroke-opacity="0.7"/><ellipse cx="78" cy="48" rx="34" ry="20" stroke-opacity="0.48"/><ellipse cx="78" cy="48" rx="52" ry="30" stroke-opacity="0.3"/><ellipse cx="78" cy="48" rx="70" ry="40" stroke-opacity="0.18"/></g>`,
+    particles: `<rect width="160" height="90" fill="${bg}"/><g stroke="${fg}" stroke-opacity="0.38" stroke-width="0.9"><line x1="28" y1="24" x2="64" y2="48"/><line x1="64" y1="48" x2="112" y2="30"/><line x1="112" y1="30" x2="136" y2="62"/><line x1="64" y1="48" x2="88" y2="72"/></g><g fill="${fg}"><circle cx="28" cy="24" r="2.8"/><circle cx="64" cy="48" r="3.4"/><circle cx="112" cy="30" r="2.5"/><circle cx="136" cy="62" r="2.8"/><circle cx="88" cy="72" r="2.2"/></g>`,
+    asciify: `<rect width="160" height="90" fill="${bg}"/><text x="20" y="34" font-family="monospace" font-size="11" fill="${fg}" opacity="0.45">.:-=+xX#@</text><text x="36" y="52" font-family="monospace" font-size="12" fill="${fg}" opacity="0.88">+=x0S8#@+.</text><text x="58" y="68" font-family="monospace" font-size="11" fill="${fg}" opacity="0.38">..:=+xX=</text>`,
+    "glyph-rain": `<rect width="160" height="90" fill="${bg}"/><g font-family="monospace" font-size="9.5" fill="${fg}"><text x="22" y="24" opacity="0.3">0</text><text x="22" y="38" opacity="0.6">A</text><text x="22" y="52" opacity="0.9">#</text><text x="58" y="18" opacity="0.25">x</text><text x="58" y="32" opacity="0.5">7</text><text x="58" y="46" opacity="0.78">S</text><text x="98" y="30" opacity="0.35">1</text><text x="98" y="44" opacity="0.65">+</text><text x="98" y="58" opacity="0.92">@</text><text x="132" y="22" opacity="0.4">F</text><text x="132" y="36" opacity="0.75">8</text></g>`,
+    starfield: `<rect width="160" height="90" fill="${bg}"/><g fill="${fg}"><circle cx="26" cy="20" r="2" opacity="0.5"/><circle cx="54" cy="64" r="3.6" opacity="0.28"/><circle cx="88" cy="28" r="1.5" opacity="0.8"/><circle cx="118" cy="52" r="4.8" opacity="0.2"/><circle cx="140" cy="22" r="2.4" opacity="0.55"/><circle cx="72" cy="48" r="1.8" opacity="0.75"/></g>`,
+    grain: `<rect width="160" height="90" fill="${bg}"/><g fill="${mut}" opacity="0.35">${Array.from({length:48},(_,i)=>`<rect x="${(i*37)%156}" y="${(i*23)%86}" width="1.6" height="1.6"/>`).join("")}</g>`,
+    dither: `<rect width="160" height="90" fill="${bg}"/><g fill="${fg}" opacity="0.48">${Array.from({length:10},(_,y)=>Array.from({length:18},(_,x)=>(x+y*0.8)<11&&(x+y)%2===0?`<rect x="${x*9}" y="${y*9}" width="3.5" height="3.5"/>`:"").join("")).join("")}</g>`,
+    scanlines: `<rect width="160" height="90" fill="${bg}"/><g stroke="${fg}" stroke-opacity="0.26" stroke-width="1">${Array.from({length:18},(_,i)=>`<line x1="0" y1="${i*5}" x2="160" y2="${i*5}"/>`).join("")}</g>`,
+    "wire-grid": `<rect width="160" height="90" fill="${bg}"/><g stroke="${fg}" stroke-opacity="0.42" stroke-width="0.9"><line x1="0" y1="36" x2="160" y2="36"/><line x1="0" y1="44" x2="160" y2="44"/><line x1="0" y1="56" x2="160" y2="56"/><line x1="0" y1="72" x2="160" y2="72"/><line x1="80" y1="36" x2="0" y2="90"/><line x1="80" y1="36" x2="40" y2="90"/><line x1="80" y1="36" x2="80" y2="90"/><line x1="80" y1="36" x2="120" y2="90"/><line x1="80" y1="36" x2="160" y2="90"/></g>`
+  };
+  return `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block;">${map[id] || map.mesh}</svg>`;
+}
+
+function selectBackgroundTemplate(id, isWallpaper) {
   const wasImg = state.bgStyle.startsWith("img-") || state.bgStyle === "custom";
   state.bgStyle = id;
-  if (!wasImg) {
+  if (isWallpaper && !wasImg) {
     state.bgDim = 36;
-    if (state.material === "tonal") toast("提示：切到「毛玻璃」材质搭配高清壁纸效果更炫酷");
+    if (state.material === "tonal") toast("提示：切到「毛玻璃」材质搭配壁纸效果更通透");
+  } else if (!isWallpaper && wasImg) {
+    state.bgDim = 0; state.bgBlur = 0;
   }
   applyState();
 }
@@ -2315,7 +3294,9 @@ function toggleBgAnim() {
 function renderWpCategories() {
   const seg = $("#wpCatSeg");
   if (!seg) return;
-  seg.innerHTML = `<div class="seg-thumb"></div>` + WP_CATS.map(c =>
+  const cats = activeWpSource === "proc" ? PROC_CATS : WP_CATS;
+  if (!cats.some(c => c.key === activeWpCat)) activeWpCat = "all";
+  seg.innerHTML = `<div class="seg-thumb"></div>` + cats.map(c =>
     `<button type="button" data-wp-cat="${c.key}" class="${c.key === activeWpCat ? "active" : ""}">${c.label}</button>`
   ).join("");
   $$("button[data-wp-cat]", seg).forEach(btn => btn.addEventListener("click", () => {
@@ -2330,36 +3311,69 @@ function renderWpCategories() {
 function renderWpGrid() {
   const grid = $("#wpGrid");
   if (!grid) return;
-  const list = activeWpCat === "all" ? WALLPAPER_CATALOG : WALLPAPER_CATALOG.filter(w => w.cat === activeWpCat);
-  grid.innerHTML = list.map(w => `
-    <button type="button" class="wp-card ${state.bgStyle === w.id ? "active" : ""}" data-wp-id="${w.id}">
-      <div class="wp-card-media">
-        <img src="${w.file}" alt="${w.name}" loading="lazy" />
-        <span class="wp-hd-tag">HD</span>
-        <span class="wp-check" aria-hidden="true">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
-        </span>
-      </div>
-      <div class="wp-card-meta">
-        <div style="min-width:0;">
-          <div class="wp-card-name">${w.name}</div>
-          <div class="wp-card-desc">${w.desc}</div>
+  if (activeWpSource === "proc") {
+    const list = activeWpCat === "all" ? PROC_CATALOG : PROC_CATALOG.filter(w => w.cat === activeWpCat);
+    grid.innerHTML = list.map(w => `
+      <button type="button" class="wp-card ${state.bgStyle === w.id ? "active" : ""}" data-wp-id="${w.id}" data-is-wp="0">
+        <div class="wp-card-media">
+          ${procPreviewSvg(w.id)}
+          <span class="wp-hd-tag">${w.anim ? "LIVE" : "TEX"}</span>
+          <span class="wp-check" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+          </span>
         </div>
-        <span class="wp-tone">${w.tone}</span>
-      </div>
-    </button>
-  `).join("");
+        <div class="wp-card-meta">
+          <div style="min-width:0;">
+            <div class="wp-card-name">${w.name}</div>
+            <div class="wp-card-desc">${w.desc}</div>
+          </div>
+          <span class="wp-tone">${w.tone}</span>
+        </div>
+      </button>
+    `).join("");
+  } else {
+    const list = activeWpCat === "all" ? WALLPAPER_CATALOG : WALLPAPER_CATALOG.filter(w => w.cat === activeWpCat);
+    grid.innerHTML = list.map(w => `
+      <button type="button" class="wp-card ${state.bgStyle === w.id ? "active" : ""}" data-wp-id="${w.id}" data-is-wp="1">
+        <div class="wp-card-media">
+          <img src="${w.file}" alt="${w.name}" loading="lazy" />
+          <span class="wp-hd-tag">HD</span>
+          <span class="wp-check" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+          </span>
+        </div>
+        <div class="wp-card-meta">
+          <div style="min-width:0;">
+            <div class="wp-card-name">${w.name}</div>
+            <div class="wp-card-desc">${w.desc}</div>
+          </div>
+          <span class="wp-tone">${w.tone}</span>
+        </div>
+      </button>
+    `).join("");
+  }
   $$(".wp-card", grid).forEach(card => card.addEventListener("click", () => {
-    selectWallpaper(card.dataset.wpId);
+    selectBackgroundTemplate(card.dataset.wpId, card.dataset.isWp === "1");
   }));
 }
 
+$$("#wpSourceSeg button").forEach(btn => btn.addEventListener("click", () => {
+  activeWpSource = btn.dataset.wpSrc;
+  activeWpCat = "all";
+  $$("#wpSourceSeg button").forEach(x => x.classList.toggle("active", x === btn));
+  positionThumb($("#wpSourceSeg"));
+  renderWpCategories();
+  renderWpGrid();
+}));
+
 const wpModal = $("#wpModal");
 const openWpModal = () => {
+  if (state.bgStyle.startsWith("img-")) activeWpSource = "wallpapers";
+  $$("#wpSourceSeg button").forEach(x => x.classList.toggle("active", x.dataset.wpSrc === activeWpSource));
   renderWpCategories();
   renderWpGrid();
   wpModal.classList.add("open");
-  requestAnimationFrame(() => positionThumb($("#wpCatSeg")));
+  requestAnimationFrame(() => { positionThumb($("#wpSourceSeg")); positionThumb($("#wpCatSeg")); });
 };
 const closeWpModal = () => wpModal.classList.remove("open");
 $("#openWpLibBtn").addEventListener("click", openWpModal);
@@ -2385,9 +3399,6 @@ $$("[data-bg-opt]").forEach(btn => btn.addEventListener("click", () => {
 }));
 $("#bgAnimToggle").addEventListener("click", toggleBgAnim);
 $("#wpModalAnimToggle").addEventListener("click", toggleBgAnim);
-$("#bgDimSlider").addEventListener("input", e => { state.bgDim = Number(e.target.value); applyState(); });
-$("#wpModalDimSlider").addEventListener("input", e => { state.bgDim = Number(e.target.value); applyState(); });
-$("#bgBlurSlider").addEventListener("input", e => { state.bgBlur = Number(e.target.value); applyState(); });
 $("#bgUploadBtn").addEventListener("click", () => $("#bgUploadInput").click());
 $("#wpModalUploadBtn").addEventListener("click", () => $("#bgUploadInput").click());
 $("#bgUploadInput").addEventListener("change", e => {
@@ -2411,19 +3422,22 @@ $("#bgClearCustomBtn").addEventListener("click", () => {
   toast("已清除自定义背景");
 });
 
-// Lightweight GPU-friendly Particle Constellation Engine
+// Lightweight GPU-friendly Particle Constellation Engine (lifecycle-guarded + pixel budget)
 const pCanvas = $("#bgParticles");
 const pCtx = pCanvas.getContext("2d");
 let pRaf = 0, pNodes = [], pPointer = { x: -999, y: -999 };
+let pageVisible = document.visibilityState !== "hidden";
+
 function resizeParticles() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  pCanvas.width = Math.floor(window.innerWidth * dpr);
-  pCanvas.height = Math.floor(window.innerHeight * dpr);
+  const dpr = getCanvasDpr(pCanvas);
+  const w = window.innerWidth, h = window.innerHeight;
+  pCanvas.width = Math.floor(w * dpr);
+  pCanvas.height = Math.floor(h * dpr);
   pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const count = Math.min(72, Math.max(36, Math.floor((window.innerWidth * window.innerHeight) / 24000)));
+  const count = Math.min(72, Math.max(36, Math.floor((w * h) / 24000)));
   pNodes = Array.from({ length: count }, () => ({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
+    x: Math.random() * w,
+    y: Math.random() * h,
     vx: (Math.random() - 0.5) * 0.42,
     vy: (Math.random() - 0.5) * 0.42 - 0.12,
     r: 1.2 + Math.random() * 2
@@ -2435,9 +3449,10 @@ function drawParticles() {
   const [ar, ag, ab] = hexToRgb(state.accent);
   const lineAlphaBase = state.theme === "dark" ? 0.22 : 0.16;
   const dotAlpha = state.theme === "dark" ? 0.68 : 0.5;
+  const animate = state.bgAnim && !isReducedMotion && pageVisible;
   for (let i = 0; i < pNodes.length; i++) {
     const p = pNodes[i];
-    if (state.bgAnim) {
+    if (animate) {
       p.x += p.vx; p.y += p.vy;
       if (p.x < -12) p.x = w + 12; if (p.x > w + 12) p.x = -12;
       if (p.y < -12) p.y = h + 12; if (p.y > h + 12) p.y = -12;
@@ -2469,23 +3484,387 @@ function drawParticles() {
       pCtx.stroke();
     }
   }
-  if (state.bgStyle === "particles" && state.bgAnim) {
+  if (state.bgStyle === "particles" && animate) {
     pRaf = requestAnimationFrame(drawParticles);
   } else {
     pRaf = 0;
   }
 }
 function syncParticlesLoop() {
-  if (state.bgStyle !== "particles") {
-    if (pRaf) { cancelAnimationFrame(pRaf); pRaf = 0; }
-    return;
-  }
+  if (pRaf) { cancelAnimationFrame(pRaf); pRaf = 0; }
+  if (state.bgStyle !== "particles" || !pageVisible) return;
   if (!pNodes.length) resizeParticles();
-  if (pRaf) cancelAnimationFrame(pRaf);
   drawParticles();
 }
-window.addEventListener("pointermove", e => { pPointer.x = e.clientX; pPointer.y = e.clientY; }, { passive: true });
-window.addEventListener("resize", () => { if (state.bgStyle === "particles") resizeParticles(); });
+
+// Unified Procedural Background Studio Engine (16 original Canvas2D scenes, lifecycle-guarded & pixel-budgeted)
+const STUDIO_CANVAS_BGS = new Set(["paper","linen","parchment","canvas","caustics","clouds","optics","ripple","hex","topo","asciify","glyph-rain","starfield","dither","scanlines","wire-grid"]);
+const sCanvas = $("#bgStudio");
+const sCtx = sCanvas ? sCanvas.getContext("2d") : null;
+let sRaf = 0, sTime = 0, sStaticKey = "";
+let asciiTrail = [], asciiClicks = [], glyphDrops = [], starMotes = [];
+const BAYER_8 = [
+  [0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],[12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],
+  [3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],[15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]
+];
+const ASCII_RAMP = " .:-=+*xX0S8#@";
+
+function seededRand(seed) {
+  let s = seed;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+function ensureStudioSize(maxDpr = 2) {
+  if (!sCanvas || !sCtx) return { w: 0, h: 0 };
+  const dpr = Math.min(getCanvasDpr(sCanvas), maxDpr);
+  const w = window.innerWidth, h = window.innerHeight;
+  const tw = Math.floor(w * dpr), th = Math.floor(h * dpr);
+  if (sCanvas.width !== tw || sCanvas.height !== th) {
+    sCanvas.width = tw; sCanvas.height = th;
+  }
+  sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w, h };
+}
+
+function drawTactileSurface(kind, w, h) {
+  const isDark = state.theme === "dark";
+  sCtx.clearRect(0, 0, w, h);
+  const rand = seededRand(kind === "linen" ? 2027 : kind === "parchment" ? 4093 : kind === "canvas" ? 8191 : 1337);
+
+  if (kind === "paper") {
+    sCtx.strokeStyle = isDark ? "rgba(255,248,235,0.036)" : "rgba(70,58,42,0.048)";
+    for (let y = 0; y < h; y += 6) { sCtx.beginPath(); sCtx.moveTo(0, y + 0.5); sCtx.lineTo(w, y + 0.5); sCtx.stroke(); }
+    sCtx.strokeStyle = isDark ? "rgba(255,248,235,0.018)" : "rgba(70,58,42,0.025)";
+    for (let x = 0; x < w; x += 28) { sCtx.beginPath(); sCtx.moveTo(x + 0.5, 0); sCtx.lineTo(x + 0.5, h); sCtx.stroke(); }
+  } else if (kind === "linen") {
+    for (let y = 0; y < h; y += 4) {
+      const a = (0.022 + rand() * 0.038) * (isDark ? 1 : 1.15);
+      sCtx.strokeStyle = isDark ? `rgba(255,246,232,${a.toFixed(3)})` : `rgba(88,76,60,${a.toFixed(3)})`;
+      sCtx.beginPath(); sCtx.moveTo(0, y + 0.5); sCtx.lineTo(w, y + 0.5); sCtx.stroke();
+    }
+    for (let x = 0; x < w; x += 5) {
+      const a = (0.016 + rand() * 0.028) * (isDark ? 1 : 1.1);
+      sCtx.strokeStyle = isDark ? `rgba(255,246,232,${a.toFixed(3)})` : `rgba(88,76,60,${a.toFixed(3)})`;
+      sCtx.beginPath(); sCtx.moveTo(x + 0.5, 0); sCtx.lineTo(x + 0.5, h); sCtx.stroke();
+    }
+  } else if (kind === "canvas") {
+    const step = 9;
+    sCtx.lineWidth = 2.2;
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        const parity = ((x / step) + (y / step)) & 1;
+        const a = (parity ? 0.048 : 0.024) + rand() * 0.02;
+        sCtx.fillStyle = isDark ? `rgba(255,246,230,${a.toFixed(3)})` : `rgba(92,76,54,${a.toFixed(3)})`;
+        if (parity) sCtx.fillRect(x, y + 2, step - 1.5, 4);
+        else sCtx.fillRect(x + 2, y, 4, step - 1.5);
+      }
+    }
+    sCtx.lineWidth = 1;
+  } else if (kind === "parchment") {
+    for (let i = 0; i < 24; i++) {
+      const gx = rand() * w, gy = rand() * h, gr = 120 + rand() * 280;
+      const g = sCtx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      g.addColorStop(0, isDark ? `rgba(170,130,85,${(0.03 + rand()*0.035).toFixed(3)})` : `rgba(145,112,68,${(0.05 + rand()*0.05).toFixed(3)})`);
+      g.addColorStop(1, "transparent");
+      sCtx.fillStyle = g; sCtx.fillRect(0, 0, w, h);
+    }
+    const vig = sCtx.createRadialGradient(w/2, h/2, Math.min(w,h)*0.25, w/2, h/2, Math.max(w,h)*0.72);
+    vig.addColorStop(0, "transparent");
+    vig.addColorStop(1, isDark ? "rgba(0,0,0,0.38)" : "rgba(110,82,48,0.18)");
+    sCtx.fillStyle = vig; sCtx.fillRect(0, 0, w, h);
+  }
+  // Common organic short fibers & specks
+  const fibers = Math.min(900, Math.floor((w * h) / (kind === "parchment" ? 1800 : 2500)));
+  for (let i = 0; i < fibers; i++) {
+    const x = rand() * w, y = rand() * h, len = 4 + rand() * 14, ang = rand() * Math.PI * 2;
+    const light = rand() > 0.5;
+    sCtx.strokeStyle = isDark
+      ? (light ? "rgba(255,248,235,0.038)" : "rgba(0,0,0,0.08)")
+      : (light ? "rgba(255,255,255,0.22)" : "rgba(82,68,48,0.06)");
+    sCtx.beginPath(); sCtx.moveTo(x, y);
+    sCtx.quadraticCurveTo(x + Math.cos(ang+0.4)*len*0.5, y + Math.sin(ang+0.4)*len*0.5, x + Math.cos(ang)*len, y + Math.sin(ang)*len);
+    sCtx.stroke();
+  }
+  const specks = Math.min(280, Math.floor((w * h) / 7600));
+  sCtx.fillStyle = isDark ? "rgba(255,240,210,0.05)" : "rgba(88,72,50,0.07)";
+  for (let i = 0; i < specks; i++) sCtx.fillRect(rand()*w, rand()*h, 1.2+rand()*1.5, 1.2+rand()*1.5);
+}
+
+function drawScanlines(w, h) {
+  const isDark = state.theme === "dark";
+  sCtx.clearRect(0, 0, w, h);
+  sCtx.fillStyle = isDark ? "rgba(0,0,0,0.26)" : "rgba(15,23,42,0.06)";
+  for (let y = 0; y < h; y += 4) sCtx.fillRect(0, y, w, 1.5);
+  const vig = sCtx.createRadialGradient(w/2, h/2, Math.min(w,h)*0.22, w/2, h/2, Math.max(w,h)*0.7);
+  vig.addColorStop(0, "transparent");
+  vig.addColorStop(1, isDark ? "rgba(0,0,0,0.42)" : "rgba(15,23,42,0.12)");
+  sCtx.fillStyle = vig; sCtx.fillRect(0, 0, w, h);
+}
+
+function drawStudioFrame() {
+  if (!sCanvas || !sCtx) return;
+  const kind = state.bgStyle;
+  if (!STUDIO_CANVAS_BGS.has(kind)) { sRaf = 0; return; }
+  const isDark = state.theme === "dark";
+  const [ar, ag, ab] = hexToRgb(state.accent);
+  const animate = state.bgAnim && !isReducedMotion && pageVisible;
+  if (animate) sTime += 0.025;
+  const { w, h } = ensureStudioSize(kind === "dither" ? 1 : TACTILE_BGS.has(kind) ? 1.5 : 2);
+
+  if (TACTILE_BGS.has(kind)) { drawTactileSurface(kind, w, h); sRaf = 0; return; }
+  if (kind === "scanlines") { drawScanlines(w, h); sRaf = 0; return; }
+
+  sCtx.clearRect(0, 0, w, h);
+
+  if (kind === "ripple") {
+    const gap = 34, baseA = isDark ? 0.24 : 0.20;
+    for (let y = gap/2; y < h; y += gap) {
+      for (let x = gap/2; x < w; x += gap) {
+        const d = Math.hypot(x - pPointer.x, y - pPointer.y);
+        const pw = d < 260 ? Math.sin(d * 0.045 - sTime * 2.8) * (1 - d / 260) : 0;
+        const aw = Math.sin((x + y) * 0.008 + sTime * 0.9) * 0.35;
+        const e = Math.max(0, pw * 0.95 + aw * 0.55);
+        sCtx.beginPath(); sCtx.arc(x, y, 1.4 + e * 2.6, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(${ar},${ag},${ab},${Math.min(0.84, baseA + e * 0.44).toFixed(3)})`;
+        sCtx.fill();
+      }
+    }
+  } else if (kind === "hex") {
+    const r = 34, dx = r * 1.5, dy = r * Math.sqrt(3);
+    sCtx.lineWidth = 1;
+    for (let col = -1; col < w / dx + 2; col++) {
+      for (let row = -1; row < h / dy + 2; row++) {
+        const cx = col * dx, cy = row * dy + (col & 1 ? dy / 2 : 0);
+        const d = Math.hypot(cx - pPointer.x, cy - pPointer.y);
+        const prox = Math.max(0, 1 - d / 250);
+        const wave = (Math.sin(col * 0.4 + row * 0.3 - sTime * 1.4) + 1) * 0.5;
+        const a = (isDark ? 0.08 : 0.07) + wave * 0.06 + prox * 0.34;
+        const rr = r * (0.94 - prox * 0.08);
+        sCtx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const ang = (Math.PI / 3) * k;
+          const px = cx + rr * Math.cos(ang), py = cy + rr * Math.sin(ang);
+          k ? sCtx.lineTo(px, py) : sCtx.moveTo(px, py);
+        }
+        sCtx.closePath();
+        if (prox > 0.12) { sCtx.fillStyle = `rgba(${ar},${ag},${ab},${(prox * 0.14).toFixed(3)})`; sCtx.fill(); }
+        sCtx.strokeStyle = `rgba(${ar},${ag},${ab},${Math.min(0.75, a).toFixed(3)})`;
+        sCtx.stroke();
+      }
+    }
+  } else if (kind === "topo") {
+    sCtx.lineWidth = 1.25;
+    const lines = 16;
+    for (let i = 0; i < lines; i++) {
+      const baseY = (i / (lines - 1)) * (h + 160) - 80;
+      const a = (isDark ? 0.18 : 0.16) + Math.sin(i * 0.55) * 0.07;
+      sCtx.strokeStyle = `rgba(${ar},${ag},${ab},${a.toFixed(3)})`;
+      sCtx.beginPath();
+      for (let x = 0; x <= w; x += 22) {
+        const y = baseY
+          + Math.sin(x * 0.0042 + i * 0.45 + sTime * 0.6) * 34
+          + Math.cos(x * 0.0085 - i * 0.32 - sTime * 0.4) * 18;
+        x ? sCtx.lineTo(x, y) : sCtx.moveTo(x, y);
+      }
+      sCtx.stroke();
+    }
+  } else if (kind === "caustics") {
+    const ribbons = 6;
+    for (let i = 0; i < ribbons; i++) {
+      const grad = sCtx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, `rgba(${ar},${ag},${ab},0)`);
+      grad.addColorStop(0.5, `rgba(${ar},${ag},${ab},${(isDark ? 0.16 : 0.11).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${ar},${ag},${ab},0)`);
+      sCtx.strokeStyle = grad; sCtx.lineWidth = 24 + (i % 3) * 16;
+      sCtx.beginPath();
+      for (let x = -40; x <= w + 40; x += 36) {
+        const y = h * (0.2 + i * 0.13) + Math.sin(x * 0.0038 + sTime * (0.55 + i * 0.12) + i * 1.4) * 76 + Math.cos(x * 0.007 - sTime * 0.4) * 28;
+        x === -40 ? sCtx.moveTo(x, y) : sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+    }
+  } else if (kind === "clouds") {
+    const count = 9;
+    for (let i = 0; i < count; i++) {
+      const seedX = ((i * 271 + sTime * (12 + (i % 3) * 6)) % (w + 460)) - 230;
+      const seedY = (i * 137) % h;
+      const dx = seedX - pPointer.x, dy = seedY - pPointer.y, d = Math.hypot(dx, dy);
+      const push = d < 280 && d > 1 ? (1 - d / 280) * 64 : 0;
+      const cx = seedX + (dx / Math.max(1, d)) * push;
+      const cy = seedY + (dy / Math.max(1, d)) * push;
+      const rad = 180 + (i % 3) * 70;
+      const g = sCtx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      g.addColorStop(0, isDark ? `rgba(${ar},${ag},${ab},0.13)` : `rgba(${ar},${ag},${ab},0.09)`);
+      g.addColorStop(0.6, isDark ? "rgba(255,255,255,0.035)" : "rgba(255,255,255,0.22)");
+      g.addColorStop(1, "transparent");
+      sCtx.fillStyle = g; sCtx.beginPath(); sCtx.arc(cx, cy, rad, 0, Math.PI * 2); sCtx.fill();
+    }
+  } else if (kind === "optics") {
+    const ox = pPointer.x > -200 ? pPointer.x : w * 0.56;
+    const oy = pPointer.y > -200 ? pPointer.y : h * 0.42;
+    const g = sCtx.createRadialGradient(ox, oy, 0, ox, oy, 420);
+    g.addColorStop(0, `rgba(${ar},${ag},${ab},${isDark ? 0.22 : 0.14})`);
+    g.addColorStop(1, "transparent");
+    sCtx.fillStyle = g; sCtx.fillRect(0, 0, w, h);
+    sCtx.lineWidth = 1;
+    for (let i = 1; i <= 7; i++) {
+      const rr = i * 48 + Math.sin(sTime * 1.1 + i * 0.5) * 6;
+      sCtx.strokeStyle = `rgba(${ar},${ag},${ab},${Math.max(0.05, 0.34 - i * 0.04).toFixed(3)})`;
+      sCtx.beginPath(); sCtx.arc(ox, oy, rr, 0, Math.PI * 2); sCtx.stroke();
+    }
+  } else if (kind === "asciify") {
+    sCtx.font = `600 13px "Cascadia Mono", Consolas, ui-monospace, monospace`;
+    sCtx.textAlign = "center"; sCtx.textBaseline = "middle";
+    const cell = 18;
+    // Trim aged trail & click rings
+    const now = performance.now();
+    asciiTrail = asciiTrail.filter(p => now - p.t < 1100);
+    asciiClicks = asciiClicks.filter(c => now - c.t < 1200);
+    for (let y = cell/2; y < h; y += cell) {
+      for (let x = cell/2; x < w; x += cell) {
+        let energy = 0;
+        for (let i = 0; i < asciiTrail.length; i++) {
+          const p = asciiTrail[i], age = 1 - (now - p.t) / 1100;
+          const d = Math.hypot(x - p.x, y - p.y);
+          if (d < 120) energy = Math.max(energy, age * Math.exp(-(d * d) / 5200));
+        }
+        for (let i = 0; i < asciiClicks.length; i++) {
+          const c = asciiClicks[i], age = (now - c.t) / 1200, ringR = age * 360;
+          const dd = Math.abs(Math.hypot(x - c.x, y - c.y) - ringR);
+          if (dd < 34) energy = Math.max(energy, (1 - age) * (1 - dd / 34) * 0.9);
+        }
+        const ambient = (Math.sin(x * 0.015 + sTime) * Math.cos(y * 0.015 - sTime * 0.7) + 1) * 0.09;
+        const v = Math.min(1, energy + ambient);
+        if (v < 0.14) continue;
+        const idx = Math.min(ASCII_RAMP.length - 1, Math.floor(v * ASCII_RAMP.length));
+        sCtx.fillStyle = `rgba(${ar},${ag},${ab},${(0.18 + v * 0.68).toFixed(3)})`;
+        sCtx.fillText(ASCII_RAMP[idx], x, y);
+      }
+    }
+  } else if (kind === "glyph-rain") {
+    const colW = 20, cols = Math.ceil(w / colW);
+    if (glyphDrops.length !== cols) {
+      glyphDrops = Array.from({ length: cols }, (_, i) => ({ y: Math.random() * h, spd: 1.2 + Math.random() * 2.1, seed: i * 17 }));
+    }
+    const chars = "01+=*#xABCDEF78";
+    sCtx.font = `500 12px "Cascadia Mono", Consolas, ui-monospace, monospace`;
+    for (let i = 0; i < cols; i++) {
+      const dr = glyphDrops[i], x = i * colW + 4;
+      const near = Math.abs(x - pPointer.x) < 110;
+      if (animate) { dr.y += dr.spd * (near ? 1.8 : 1); if (dr.y > h + 220) dr.y = -Math.random() * 160; }
+      for (let t = 0; t < 11; t++) {
+        const y = dr.y - t * 18;
+        if (y < -20 || y > h + 20) continue;
+        const a = (1 - t / 11) * (near ? 0.55 : isDark ? 0.24 : 0.18);
+        sCtx.fillStyle = `rgba(${ar},${ag},${ab},${a.toFixed(3)})`;
+        sCtx.fillText(chars[(dr.seed + t + Math.floor(sTime * 4)) % chars.length], x, y);
+      }
+    }
+  } else if (kind === "starfield") {
+    const count = Math.min(85, Math.floor((w * h) / 14000));
+    if (starMotes.length !== count) {
+      starMotes = Array.from({ length: count }, () => ({ x: Math.random()*w, y: Math.random()*h, r: 1 + Math.random()*5.5, vy: 0.15 + Math.random()*0.48, a: 0.12 + Math.random()*0.45 }));
+    }
+    for (let i = 0; i < starMotes.length; i++) {
+      const m = starMotes[i];
+      if (animate) { m.y -= m.vy; if (m.y < -12) { m.y = h + 12; m.x = Math.random() * w; } }
+      sCtx.beginPath(); sCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      sCtx.fillStyle = m.r > 4 ? `rgba(${ar},${ag},${ab},${(m.a * 0.35).toFixed(3)})` : `rgba(${ar},${ag},${ab},${m.a.toFixed(3)})`;
+      sCtx.fill();
+    }
+  } else if (kind === "dither") {
+    const px = 6, ox = pPointer.x > -200 ? pPointer.x : w * 0.5, oy = pPointer.y > -200 ? pPointer.y : h * 0.42;
+    sCtx.fillStyle = `rgba(${ar},${ag},${ab},${isDark ? 0.26 : 0.19})`;
+    for (let y = 0; y < h; y += px) {
+      for (let x = 0; x < w; x += px) {
+        const base = 0.62 - (y / h) * 0.58;
+        const d = Math.hypot(x - ox, y - oy);
+        const lumVal = Math.max(0, Math.min(1, base + Math.max(0, 1 - d / 280) * 0.38));
+        const thresh = BAYER_8[(y / px) & 7][(x / px) & 7] / 64;
+        if (lumVal > thresh) sCtx.fillRect(x, y, px - 1.5, px - 1.5);
+      }
+    }
+    sRaf = 0; return;
+  } else if (kind === "wire-grid") {
+    const horizonY = h * 0.36;
+    sCtx.lineWidth = 1;
+    // Perspective vertical rays
+    for (let i = -14; i <= 14; i++) {
+      const bx = w / 2 + i * 110;
+      const a = isDark ? 0.22 : 0.18;
+      sCtx.strokeStyle = `rgba(${ar},${ag},${ab},${a})`;
+      sCtx.beginPath(); sCtx.moveTo(w / 2, horizonY); sCtx.lineTo(bx, h + 10); sCtx.stroke();
+    }
+    // Moving horizontal perspective lines
+    const scroll = (sTime * 0.45) % 1;
+    for (let i = 0; i < 16; i++) {
+      const t = Math.pow((i + scroll) / 16, 2.15);
+      const y = horizonY + t * (h - horizonY);
+      sCtx.strokeStyle = `rgba(${ar},${ag},${ab},${(0.06 + t * (isDark ? 0.34 : 0.25)).toFixed(3)})`;
+      sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke();
+    }
+    // Soft horizon glow band
+    const hg = sCtx.createLinearGradient(0, horizonY - 40, 0, horizonY + 80);
+    hg.addColorStop(0, "transparent");
+    hg.addColorStop(0.35, `rgba(${ar},${ag},${ab},${isDark ? 0.22 : 0.12})`);
+    hg.addColorStop(1, "transparent");
+    sCtx.fillStyle = hg; sCtx.fillRect(0, horizonY - 40, w, 120);
+  }
+
+  if (STUDIO_CANVAS_BGS.has(kind) && !TACTILE_BGS.has(kind) && kind !== "scanlines" && kind !== "dither" && animate) {
+    sRaf = requestAnimationFrame(drawStudioFrame);
+  } else {
+    sRaf = 0;
+  }
+}
+
+function syncStudioBackground() {
+  if (sRaf) { cancelAnimationFrame(sRaf); sRaf = 0; }
+  const kind = state.bgStyle;
+  if (!STUDIO_CANVAS_BGS.has(kind) || !pageVisible) return;
+  if (TACTILE_BGS.has(kind) || kind === "scanlines") {
+    const key = `${kind}-${state.theme}-${state.tint}-${window.innerWidth}x${window.innerHeight}`;
+    if (key === sStaticKey) return;
+    sStaticKey = key;
+  } else {
+    sStaticKey = "";
+  }
+  drawStudioFrame();
+}
+
+document.addEventListener("visibilitychange", () => {
+  pageVisible = document.visibilityState !== "hidden";
+  syncParticlesLoop();
+  syncStudioBackground();
+});
+reducedMotionQuery.addEventListener("change", (e) => {
+  isReducedMotion = e.matches;
+  applyState();
+});
+window.addEventListener("pointermove", e => {
+  pPointer.x = e.clientX; pPointer.y = e.clientY;
+  if (state.bgStyle === "asciify") {
+    asciiTrail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (asciiTrail.length > 36) asciiTrail.shift();
+  }
+  if ((state.bgStyle === "dither" || state.bgStyle === "optics" || state.bgStyle === "hex" || state.bgStyle === "ripple") && (!state.bgAnim || isReducedMotion) && !sRaf && pageVisible) {
+    drawStudioFrame();
+  }
+}, { passive: true });
+window.addEventListener("pointerdown", e => {
+  if (state.bgStyle === "asciify") {
+    asciiClicks.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (asciiClicks.length > 4) asciiClicks.shift();
+    if (!sRaf && pageVisible) drawStudioFrame();
+  }
+}, { passive: true });
+const handleViewportResize = () => {
+  if (state.bgStyle === "particles") resizeParticles();
+  if (STUDIO_CANVAS_BGS.has(state.bgStyle)) { sStaticKey = ""; syncStudioBackground(); }
+  positionThumb($("#navSeg")); positionThumb($("#chartSeg")); positionThumb($("#dataFilterSeg"));
+  positionThumb($("#wpSourceSeg")); positionThumb($("#wpCatSeg"));
+};
+window.addEventListener("resize", handleViewportResize, { passive: true });
+window.visualViewport?.addEventListener("resize", handleViewportResize, { passive: true });
 $("#copyDemoBtn").addEventListener("click", function() {
   copyText(PROJECT_CONFIG.projectName, "示例文本");
   this.classList.add("is-copied");
@@ -2510,10 +3889,6 @@ $("#bulkApproveBtn").addEventListener("click", () => {
   PROJECT_CONFIG.rows.forEach(r => { if (selectedIds.has(r.id)) { r.ok = true; r.status = "正常"; r.rate = Math.max(r.rate, 96); } });
   const c = selectedIds.size; selectedIds.clear(); renderDataTable(); renderTable(); renderInspector(); toast(`已批量标记 ${c} 项通过`);
 });
-
-// Range sliders
-$("#ovRange").addEventListener("input", e => { $("#ovRangeVal").textContent = `${e.target.value}%`; });
-$("#compRange").addEventListener("input", e => { $("#compRangeVal").textContent = `${e.target.value}%`; });
 
 // Chips, Alerts, Stepper, Accordion
 $$("#tagChipGroup .tag-chip").forEach(ch => ch.addEventListener("click", () => ch.classList.toggle("active")));
@@ -2542,19 +3917,29 @@ const closeModal = () => modal.classList.remove("open");
 $("#cmdBtn").addEventListener("click", openModal);
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 document.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); modal.classList.contains("open") ? closeModal() : openModal(); }
-  if (e.key === "Escape") { closeModal(); closeWpModal(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); modal.classList.contains("open") ? closeModal() : openModal(); return; }
+  if (e.key === "Escape") { closeModal(); closeWpModal(); closeExportMenu(); return; }
+  // Single-key "D" toggles dark/light when not typing
+  if ((e.key === "d" || e.key === "D") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {
+    const t = e.target;
+    const isEditable = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+    if (!isEditable) {
+      applyThemeTransition(() => { state.theme = state.theme === "dark" ? "light" : "dark"; applyState(); });
+    }
+  }
 });
 $$("[data-cmd]").forEach(item => item.addEventListener("click", () => {
   const cmd = item.dataset.cmd; closeModal();
   if (cmd.startsWith("tab-")) switchTab(cmd.slice(4));
-  if (cmd === "toggle-theme") { state.theme = state.theme === "dark" ? "light" : "dark"; applyState(); }
+  if (cmd === "toggle-theme") applyThemeTransition(() => { state.theme = state.theme === "dark" ? "light" : "dark"; applyState(); });
   if (cmd === "replay") replayFX();
-  if (cmd === "export-brief") copyText(buildBrief(), "Design Brief");
-  if (cmd === "export-css") copyText(buildCss(), "CSS Tokens");
+  if (cmd === "export-ai") runExport("ai");
+  if (cmd === "export-brief") runExport("brief");
+  if (cmd === "export-css") runExport("css");
+  if (cmd === "export-tailwind") runExport("tailwind");
+  if (cmd === "export-url") runExport("url");
 }));
 
-window.addEventListener("resize", () => { positionThumb($("#navSeg")); positionThumb($("#chartSeg")); positionThumb($("#dataFilterSeg")); });
 hydrateContent();
 applyState();
 replayFX();
